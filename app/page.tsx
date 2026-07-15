@@ -105,6 +105,7 @@ export default function Home() {
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
   const [digitalOpen, setDigitalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -187,7 +188,7 @@ export default function Home() {
       <section id="content" className="noticeBar"><b>महत्वपूर्ण सूचना</b><div className="ticker"><span>प्रधानमंत्री आवास योजना की अंतिम तिथि 31 जुलाई</span><span>•</span><span>ग्राम सभा बैठक 18 जुलाई को</span><span>•</span><span>किसान सम्मान निधि सत्यापन जारी</span></div><button onClick={() => notify("सभी सूचनाएँ खोली गईं")}>सभी देखें →</button></section>
 
       <section id="village" className="section metricsSection">
-        <div className="sectionHead"><div><span className="kicker">देवपुर ग्राम पंचायत · वाराणसी, उत्तर प्रदेश</span><h2>आज आपका गाँव कहाँ खड़ा है</h2><p>प्रमाणित ग्राम रिकॉर्ड · अंतिम अपडेट आज, 10:30 बजे</p></div><button className="outline" onClick={() => notify("विस्तृत ग्राम रिपोर्ट खोली गई")}>विस्तृत रिपोर्ट <span>↗</span></button></div>
+        <div className="sectionHead"><div><span className="kicker">देवपुर ग्राम पंचायत · वाराणसी, उत्तर प्रदेश</span><h2>आज आपका गाँव कहाँ खड़ा है</h2><p>प्रमाणित ग्राम रिकॉर्ड · अंतिम अपडेट आज, 10:30 बजे</p></div><button className="outline" onClick={() => setVillageProfileOpen(true)}>विस्तृत रिपोर्ट <span>↗</span></button></div>
         <div className="metricsGrid">{metrics.map((m, i) => <article key={m[1]} className="metric"><div className={`metricIcon c${i}`}>{m[3]}</div><div><strong>{m[0]}</strong><span>{m[1]}</span></div><small>{m[2]}</small></article>)}</div>
         <div className="scoreStrip"><div className="scoreRing"><span>82</span><small>/100</small></div><div className="scoreIntro"><span className="kicker light">ग्राम आत्मनिर्भरता सूचकांक</span><h3>देवपुर तेज़ी से आगे बढ़ रहा है</h3><p>पिछले वर्ष की तुलना में <b>6 अंकों की वृद्धि</b></p></div><div className="scoreBars">{[["स्वच्छता",91],["कृषि",88],["महिला भागीदारी",86],["शिक्षा",84]].map(x=><div key={x[0]}><span>{x[0]} <b>{x[1]}</b></span><i><em style={{width:`${x[1]}%`}}/></i></div>)}</div><button onClick={() => notify("10 विकास संकेतकों का विश्लेषण खोला गया")}>पूरा विश्लेषण देखें →</button></div>
       </section>
@@ -267,10 +268,16 @@ export default function Home() {
       {enterpriseOpen && <EnterpriseHub close={()=>setEnterpriseOpen(false)} notify={notify}/>} 
       {digitalOpen && <DigitalHub close={()=>setDigitalOpen(false)} notify={notify}/>} 
       {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
+      {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function VillageProfile({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ const factors=[["रोज़गार",72],["कृषि उत्पादकता",88],["जल सुरक्षा",64],["ऊर्जा उपलब्धता",81],["शिक्षा",84],["स्वास्थ्य",76],["डिजिटल पहुँच",79],["कचरा प्रबंधन",91],["पंचायत पारदर्शिता",83],["महिला भागीदारी",86]];
+ return <div className="vpOverlay"><div className="vpHub"><button className="authClose" onClick={close}>×</button><header><div><span>देवपुर</span><b>डिजिटल ग्राम पहचान</b><small>वाराणसी, उत्तर प्रदेश · ग्राम कोड UP-VNS-DV-2048</small></div><button onClick={()=>notify("ग्राम प्रोफ़ाइल PDF तैयार हुई")}>↧ प्रोफ़ाइल डाउनलोड</button></header><main><section className="vpHero"><div><span className="kicker">हर ग्राम आत्मनिर्भर, डिजिटल, समृद्ध और जवाबदेह</span><h2>देवपुर ग्राम पंचायत</h2><p>5 वार्ड · 2,846 परिवार · कृषि और स्थानीय उद्यम आधारित अर्थव्यवस्था</p></div><div><strong>82</strong><span>/100<small>आत्मनिर्भरता स्कोर</small></span></div></section><div className="vpFacts">{[["जनसंख्या","12,480","👥"],["परिवार","2,846","⌂"],["कृषि क्षेत्र","4,280 एकड़","🌾"],["विद्यालय","7","▤"],["स्वास्थ्य केंद्र","3","+"],["जल स्रोत","18","💧"],["स्थानीय व्यवसाय","486","◈"],["स्वयं सहायता समूह","64","●"]].map(x=><article key={x[0]}><span>{x[2]}</span><div><small>{x[0]}</small><b>{x[1]}</b></div></article>)}</div><div className="vpGrid"><section><h3>10-स्तंभ आत्मनिर्भरता सूचकांक</h3>{factors.map(x=><div className="vpFactor" key={x[0]}><span>{x[0]}</span><i><em style={{width:`${x[1]}%`}}/></i><b>{x[1]}</b></div>)}</section><section><h3>ग्राम GIS एवं अवसंरचना</h3><div className="vpMap"><i/><i/><span>⌂</span><span>+</span><span>▤</span><span>💧</span><b>5 वार्ड · 38.4 किमी सड़क</b></div>{[["पक्की सड़क","92%"],["घरेलू बिजली","99.2%"],["नल जल कवरेज","94%"],["मोबाइल इंटरनेट","89%"]].map(x=><article className="infraRow" key={x[0]}><b>{x[0]}</b><span>{x[1]}</span></article>)}</section></div><section className="vpGallery"><h3>ग्राम फोटो गैलरी</h3>{[["🌾","स्मार्ट कृषि क्षेत्र"],["☀","सौर माइक्रोग्रिड"],["▤","स्मार्ट विद्यालय"],["●","महिला उद्यम केंद्र"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} गैलरी खोली गई`)}><span>{x[0]}</span><b>{x[1]}</b></button>)}</section></main></div></div>
 }
 
 function NotificationHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
