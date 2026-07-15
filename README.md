@@ -1,8 +1,23 @@
-# vinext-starter
+# Atmanirbhar Village
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Multilingual village-services prototype with a vinext frontend and FastAPI CRUD backend.
+
+## FastAPI backend
+
+The backend exposes consistent CRUD routes for 46 domain resources including citizens,
+schemes, applications, jobs, products, orders, students, agriculture, health, Panchayat,
+complaints, GIS assets, budgets and reports.
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt
+.venv/Scripts/uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` for the interactive API documentation. Every resource uses
+`POST/GET /api/v1/{resource}` and `GET/PATCH/DELETE /api/v1/{resource}/{id}`. SQLite is used
+locally and can be replaced behind `backend/app/database.py` without changing the API.
 
 ## Prerequisites
 

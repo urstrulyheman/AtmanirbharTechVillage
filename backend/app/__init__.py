@@ -1,0 +1,2 @@
+"""Atmanirbhar Village API."""
+
