@@ -92,6 +92,8 @@ export default function Home() {
   const [learnerGroup, setLearnerGroup] = useState("बच्चे");
   const [waterOpen, setWaterOpen] = useState(false);
   const [waterView, setWaterView] = useState("अवलोकन");
+  const [energyOpen, setEnergyOpen] = useState(false);
+  const [energyTab, setEnergyTab] = useState("ऊर्जा अवलोकन");
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -185,7 +187,7 @@ export default function Home() {
 
       <section id="agriculture" className="section pillarsSection">
         <div className="sectionHead"><div><span className="kicker">समग्र ग्राम विकास</span><h2>आत्मनिर्भरता के 12 स्तंभ</h2><p>हर क्षेत्र की प्रगति, एक स्पष्ट नज़र में</p></div><button className="outline" onClick={() => notify("सभी विकास संकेतक खोले गए")}>सभी संकेतक देखें →</button></div>
-        <div className="pillarGrid">{pillars.map((p) => {const actionable=p[0]==="शिक्षा"||p[0]==="जल सुरक्षा";return <article key={p[0]} className={actionable?"pillarAction":""} onClick={()=>p[0]==="शिक्षा"?setEducationOpen(true):p[0]==="जल सुरक्षा"&&setWaterOpen(true)}><div className="pillarTop"><span>{p[2]}</span><strong>{p[1]}<small>/100</small></strong></div><h3>{p[0]}</h3><div className="progress"><i style={{width:`${p[1]}%`}}/></div><small>{actionable?"डैशबोर्ड खोलें →":Number(p[1]) >= 85 ? "उत्कृष्ट प्रगति" : Number(p[1]) >= 75 ? "अच्छी प्रगति" : "ध्यान आवश्यक"}</small></article>})}</div>
+        <div className="pillarGrid">{pillars.map((p) => {const actionable=["शिक्षा","जल सुरक्षा","स्वच्छ ऊर्जा"].includes(p[0]);return <article key={p[0]} className={actionable?"pillarAction":""} onClick={()=>p[0]==="शिक्षा"?setEducationOpen(true):p[0]==="जल सुरक्षा"?setWaterOpen(true):p[0]==="स्वच्छ ऊर्जा"&&setEnergyOpen(true)}><div className="pillarTop"><span>{p[2]}</span><strong>{p[1]}<small>/100</small></strong></div><h3>{p[0]}</h3><div className="progress"><i style={{width:`${p[1]}%`}}/></div><small>{actionable?"डैशबोर्ड खोलें →":Number(p[1]) >= 85 ? "उत्कृष्ट प्रगति" : Number(p[1]) >= 75 ? "अच्छी प्रगति" : "ध्यान आवश्यक"}</small></article>})}</div>
       </section>
 
       <section className="mapSection" id="governance">
@@ -242,10 +244,16 @@ export default function Home() {
       {healthOpen && <HealthHub tab={healthTab} setTab={setHealthTab} close={()=>setHealthOpen(false)} notify={notify}/>} 
       {educationOpen && <EducationHub group={learnerGroup} setGroup={setLearnerGroup} close={()=>setEducationOpen(false)} notify={notify}/>} 
       {waterOpen && <WaterHub view={waterView} setView={setWaterView} close={()=>setWaterOpen(false)} notify={notify}/>} 
+      {energyOpen && <EnergyHub tab={energyTab} setTab={setEnergyTab} close={()=>setEnergyOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function EnergyHub({tab,setTab,close,notify}:{tab:string;setTab:(value:string)=>void;close:()=>void;notify:(message:string)=>void}){
+  const assets=[["सौर माइक्रोग्रिड","186 kW","92%","सामान्य"],["सार्वजनिक स्ट्रीटलाइट","428 / 452","95%","24 बंद"],["सौर सिंचाई पंप","38 / 42","90%","4 रखरखाव"],["सामुदायिक बायोगैस","6 इकाइयाँ","83%","1 जाँच लंबित"]];
+  return <div className="energyOverlay" role="dialog" aria-modal="true"><div className="energyHub"><button className="authClose" onClick={close}>×</button><header><div className="energyLogo">☀</div><div><b>ग्राम स्वच्छ ऊर्जा केंद्र</b><small>देवपुर · ऊर्जा उत्पादन एवं उपयोग निगरानी</small></div><button onClick={()=>notify("बिजली शिकायत फॉर्म खोला गया")}>⚡ बिजली शिकायत</button></header><nav>{["ऊर्जा अवलोकन","सौर ऊर्जा","स्ट्रीटलाइट","बायोगैस","सौर पंप","शिकायतें"].map(x=><button key={x} className={tab===x?"active":""} onClick={()=>setTab(x)}>{x}</button>)}</nav><main><section className="energyHero"><div><span className="kicker">आज का स्वच्छ ऊर्जा उत्पादन</span><h2>गाँव की ऊर्जा, गाँव के अपने स्रोतों से</h2><p>सौर, बायोगैस और कुशल बिजली उपयोग से विश्वसनीय और स्वच्छ ऊर्जा।</p><button onClick={()=>notify("घरेलू सौर योजना पात्रता जाँच शुरू हुई")}>घरेलू सौर योजना देखें</button></div><div className="energyScore"><span>ऊर्जा आत्मनिर्भरता</span><strong>81<small>%</small></strong><em>↑ 7% इस वर्ष</em></div></section><div className="energyKpis">{[["आज सौर उत्पादन","1,248 kWh","लक्ष्य का 96%"],["घर बिजली युक्त","99.2%","22 कनेक्शन लंबित"],["आज की खपत","1,536 kWh","↓ 4.8%"],["कार्बन बचत","842 टन","इस वर्ष"],["EV चार्जिंग","3 केंद्र","सभी चालू"]].map(k=><article key={k[0]}><small>{k[0]}</small><strong>{k[1]}</strong><span>{k[2]}</span></article>)}</div><div className="energyGrid"><section className="productionPanel"><div className="energyTitle"><div><b>आज का उत्पादन बनाम खपत</b><small>प्रति घंटा · kWh</small></div><div><span>● उत्पादन</span><span>● खपत</span></div></div><div className="energyChart">{[[24,34],[30,39],[48,45],[72,56],[88,68],[76,74],[54,69],[29,52]].map((v,i)=><div key={i}><i style={{height:`${v[0]}%`}}/><em style={{height:`${v[1]}%`}}/><small>{["6am","8am","10am","12pm","2pm","4pm","6pm","8pm"][i]}</small></div>)}</div><div className="surplusNote">☀ दोपहर 12–3 बजे 214 kWh अतिरिक्त ऊर्जा ग्रिड में भेजी गई</div></section><section className="carbonPanel"><div className="energyTitle"><div><b>पर्यावरण प्रभाव</b><small>अप्रैल–जुलाई 2026</small></div></div><div className="carbonRing"><strong>842</strong><small>टन CO₂ बचत</small></div><div className="carbonFacts"><span><b>38,272</b> पेड़ों के बराबर</span><span><b>₹14.8L</b> ऊर्जा लागत बचत</span></div></section></div><div className="energyGrid lower"><section className="assetPanel"><div className="energyTitle"><div><b>ऊर्जा परिसंपत्ति स्थिति</b><small>सेंसर व रखरखाव रिकॉर्ड</small></div><button>सभी परिसंपत्तियाँ →</button></div>{assets.map(a=><article key={a[0]}><span>{a[0].includes("सौर")?"☀":a[0].includes("स्ट्रीट")?"◉":"♻"}</span><div><b>{a[0]}</b><small>{a[3]}</small></div><i><em style={{width:a[2]}}/></i><strong>{a[1]}</strong><label>{a[2]}</label></article>)}</section><section className="energyAlerts"><div className="energyTitle"><div><b>रखरखाव एवं अलर्ट</b><small>प्राथमिकता अनुसार</small></div></div><article className="warn"><span>!</span><div><b>वार्ड 3 की 12 स्ट्रीटलाइट बंद</b><small>कार्य आदेश EN-284 · आज 6:30 बजे तक</small></div><button onClick={()=>notify("स्ट्रीटलाइट मरम्मत ट्रैकिंग खोली गई")}>ट्रैक करें</button></article><article><span>⚙</span><div><b>सौर पंप 08 की सर्विस</b><small>17 जुलाई · तकनीशियन नियुक्त</small></div><button>विवरण</button></article><article className="good"><span>✓</span><div><b>माइक्रोग्रिड सामान्य</b><small>बैटरी स्वास्थ्य 94%</small></div><button>लाइव देखें</button></article></section></div></main></div></div>
 }
 
 function WaterHub({view,setView,close,notify}:{view:string;setView:(value:string)=>void;close:()=>void;notify:(message:string)=>void}){
