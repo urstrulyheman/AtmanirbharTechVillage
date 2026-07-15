@@ -114,6 +114,7 @@ export default function Home() {
   const [gisOpen, setGisOpen] = useState(false);
   const [schoolOpen, setSchoolOpen] = useState(false);
   const [healthWorkerOpen, setHealthWorkerOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -156,6 +157,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn" aria-label="विकास परियोजना और सामाजिक ऑडिट" onClick={()=>setProjectsOpen(true)}>⚒</button>
           <button className="iconBtn" aria-label="स्वास्थ्य कार्यकर्ता केंद्र" onClick={()=>setHealthWorkerOpen(true)}>⚕</button>
           <button className="iconBtn" aria-label="विद्यालय और शिक्षक केंद्र" onClick={()=>setSchoolOpen(true)}>▦</button>
           <button className="iconBtn" aria-label="सामाजिक कल्याण और समावेशन" onClick={()=>setWelfareOpen(true)}>♡</button>
@@ -294,10 +296,17 @@ export default function Home() {
       {gisOpen && <GisHub close={()=>setGisOpen(false)} notify={notify}/>} 
       {schoolOpen && <SchoolHub close={()=>setSchoolOpen(false)} notify={notify}/>} 
       {healthWorkerOpen && <HealthWorkerHub close={()=>setHealthWorkerOpen(false)} notify={notify}/>} 
+      {projectsOpen && <ProjectsHub close={()=>setProjectsOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function ProjectsHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ const [filter,setFilter]=useState("सभी परियोजनाएँ"); const [selected,setSelected]=useState("वार्ड 3 संपर्क सड़क"); const [liked,setLiked]=useState(false);
+ const projects=[["वार्ड 3 संपर्क सड़क","सड़क","₹42.0 लाख","78%","प्रगति में"],["सौर माइक्रोग्रिड विस्तार","ऊर्जा","₹28.5 लाख","92%","समय पर"],["पंचायत जल टंकी","जल","₹18.2 लाख","64%","विलंबित"],["विद्यालय स्मार्ट कक्षा","शिक्षा","₹9.8 लाख","100%","पूर्ण"]];
+ return <div className="projectOverlay"><div className="projectHub"><button className="authClose" onClick={close}>×</button><header><span>⚒</span><div><b>ग्राम विकास परियोजना एवं सामाजिक ऑडिट</b><small>बजट से परिणाम तक · हर कार्य का सार्वजनिक रिकॉर्ड</small></div><button onClick={()=>notify("सार्वजनिक परियोजना रिपोर्ट डाउनलोड हुई")}>↧ सार्वजनिक रिपोर्ट</button></header><main><aside><div className="projectSearch"><span>⌕</span><input placeholder="परियोजना खोजें…"/></div><h3>परियोजना सूची</h3>{["सभी परियोजनाएँ","प्रगति में","विलंबित","पूर्ण","इस वर्ष प्रस्तावित"].map(x=><button key={x} className={filter===x?"active":""} onClick={()=>setFilter(x)}>{x}<span>{x==="सभी परियोजनाएँ"?"14":x==="प्रगति में"?"8":x==="विलंबित"?"3":x==="पूर्ण"?"67":"5"}</span></button>)}<div className="projectList">{projects.filter(p=>filter==="सभी परियोजनाएँ"||p[4]===filter).map(p=><button key={p[0]} className={selected===p[0]?"selected":""} onClick={()=>setSelected(p[0])}><div><b>{p[0]}</b><small>{p[1]} · {p[2]}</small></div><em className={p[4]==="विलंबित"?"late":""}>{p[4]}</em><i><span style={{width:p[3]}}/></i></button>)}</div></aside><section className="projectDetail"><div className="projectTop"><div><span className="kicker">परियोजना ID: DEV-2026-014</span><h2>{selected}</h2><p>वार्ड 3, देवपुर · ग्राम विकास विभाग</p></div><em>● कार्य प्रगति में</em></div><section className="projectHero"><div className="projectVisual"><span>⚒</span><small>जियो-टैग फोटो · 14 जुलाई</small></div><div className="progressRing"><strong>{selected==="विद्यालय स्मार्ट कक्षा"?"100":"78"}%</strong><span>भौतिक प्रगति</span><small>लक्ष्य से 4 दिन पीछे</small></div></section><section className="projectFacts">{[["स्वीकृत बजट","₹42.0 लाख"],["खर्च राशि","₹31.4 लाख"],["शुरुआत","12 मार्च 2026"],["समय-सीमा","31 अगस्त 2026"],["ठेकेदार","शिव निर्माण समूह"],["इंजीनियर","आर.के. वर्मा"]].map(x=><div key={x[0]}><small>{x[0]}</small><b>{x[1]}</b></div>)}</section><section className="milestonePanel"><div className="projectTitle"><div><h3>कार्य चरण और समयरेखा</h3><small>विभाग द्वारा सत्यापित प्रगति</small></div><button onClick={()=>notify("परियोजना गैंट रिपोर्ट खुली")}>विस्तृत योजना →</button></div>{[["सर्वे एवं सीमांकन","12 मार्च","पूर्ण","100%"],["मिट्टी और आधार कार्य","30 अप्रैल","पूर्ण","100%"],["सड़क सतह निर्माण","31 जुलाई","प्रगति में","72%"],["नाली एवं संकेतक","20 अगस्त","आगामी","15%"],["अंतिम गुणवत्ता जाँच","31 अगस्त","आगामी","0%"]].map((x,i)=><article key={x[0]}><span className={i<2?"done":i===2?"current":""}>{i<2?"✓":i+1}</span><div><b>{x[0]}</b><small>लक्ष्य: {x[1]} · {x[2]}</small><i><em style={{width:x[3]}}/></i></div><strong>{x[3]}</strong></article>)}</section><section className="delayBox"><span>!</span><div><b>विलंब का कारण</b><p>तीन दिन की भारी वर्षा और सामग्री आपूर्ति में देरी। संशोधित पूरा होने की तिथि: 4 सितंबर 2026।</p></div><em>अधिकारी अपडेट · 14 जुलाई</em></section><div className="auditGrid"><section><div className="projectTitle"><div><h3>भुगतान और बिल</h3><small>PFMS सत्यापित लेनदेन</small></div><button onClick={()=>notify("सभी भुगतान रिकॉर्ड खुले")}>सभी देखें</button></div>{[["पहली किस्त","₹12.6 लाख","18 मार्च","भुगतान"],["दूसरी किस्त","₹10.4 लाख","16 मई","भुगतान"],["तीसरा रनिंग बिल","₹8.4 लाख","12 जुलाई","भुगतान"],["अंतिम भुगतान","₹10.6 लाख","कार्य पूर्ण होने पर","लंबित"]].map(x=><article key={x[0]}><span>₹</span><div><b>{x[0]}</b><small>{x[2]}</small></div><strong>{x[1]}</strong><em>{x[3]}</em></article>)}</section><section><div className="projectTitle"><div><h3>सामाजिक ऑडिट साक्ष्य</h3><small>सार्वजनिक निरीक्षण और दस्तावेज़</small></div></div>{[["▣","स्वीकृति आदेश","PDF · सत्यापित"],["▦","माप पुस्तिका","MB-014 · 12 जुलाई"],["◎","जियो-टैग फोटो","18 फोटो"],["✓","गुणवत्ता जाँच","2 निरीक्षण"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} रिकॉर्ड खुला`)}><span>{x[0]}</span><div><b>{x[1]}</b><small>{x[2]}</small></div><i>→</i></button>)}</section></div><section className="publicFeedback"><div><h3>नागरिक प्रतिक्रिया</h3><p>क्या कार्य स्थल और प्रगति रिकॉर्ड सही दिख रहे हैं?</p></div><button className={liked?"liked":""} onClick={()=>{setLiked(!liked);notify(liked?"समर्थन हटाया गया":"परियोजना प्रगति सत्यापित की गई")}}>✓ सही दिख रहा है · {liked?"128":"127"}</button><button onClick={()=>notify("सार्वजनिक आपत्ति फ़ॉर्म खुला")}>! समस्या बताएँ</button></section></section></main></div></div>
 }
 
 function HealthWorkerHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
