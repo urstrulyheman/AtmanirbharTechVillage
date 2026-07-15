@@ -107,6 +107,7 @@ export default function Home() {
   const [digitalOpen, setDigitalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [paymentsOpen, setPaymentsOpen] = useState(false);
+  const [schemesOpen, setSchemesOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -149,6 +150,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn" aria-label="सरकारी योजनाएँ और लाभ" onClick={()=>setSchemesOpen(true)}>◎</button>
           <button className="iconBtn" aria-label="भुगतान और प्रमाणपत्र" onClick={()=>setPaymentsOpen(true)}>₹</button>
           <button className="iconBtn noticeIcon" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
           <button className="iconBtn" aria-label="ऑफलाइन और डिजिटल पहुँच" onClick={()=>setDigitalOpen(true)}>⌁</button>
@@ -274,10 +276,23 @@ export default function Home() {
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
+      {schemesOpen && <SchemesHub close={()=>setSchemesOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function SchemesHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ const [filter,setFilter]=useState("सभी"); const [matched,setMatched]=useState(false); const [saved,setSaved]=useState(2);
+ const schemes=[
+  {icon:"⌂",name:"प्रधानमंत्री आवास योजना–ग्रामीण",cat:"आवास",benefit:"₹1.20 लाख",deadline:"31 जुलाई",match:"96%",status:"आवेदन खुला"},
+  {icon:"🌾",name:"प्रधानमंत्री किसान सम्मान निधि",cat:"कृषि",benefit:"₹6,000 / वर्ष",deadline:"सत्यापन जारी",match:"100%",status:"लाभ सक्रिय"},
+  {icon:"●",name:"लखपति दीदी योजना",cat:"महिला",benefit:"कौशल + ऋण",deadline:"20 अगस्त",match:"88%",status:"आवेदन खुला"},
+  {icon:"▦",name:"उत्तर प्रदेश छात्रवृत्ति",cat:"शिक्षा",benefit:"₹12,000 तक",deadline:"15 सितंबर",match:"82%",status:"दस्तावेज़ जाँचें"}
+ ];
+ const shown=schemes.filter(s=>filter==="सभी"||s.cat===filter);
+ return <div className="schemeOverlay"><div className="schemeHub"><button className="authClose" onClick={close}>×</button><header><span>◎</span><div><b>सरकारी योजनाएँ एवं लाभ केंद्र</b><small>एक प्रोफ़ाइल · सभी पात्र योजनाएँ · पारदर्शी ट्रैकिंग</small></div><em>देवपुर ग्राम पंचायत</em></header><main><section className="schemeHero"><div><span className="kicker">सीमा देवी के परिवार के लिए</span><h2>आपके अधिकार, आपके लिए सही योजनाएँ</h2><p>परिवार, आय, खेती और शिक्षा की जानकारी से पात्रता मिलान पाएँ।</p><button onClick={()=>{setMatched(true);notify("परिवार की पात्रता जाँच पूरी हुई")}}>✦ मेरी पात्रता जाँचें</button></div><div className="matchScore"><strong>{matched?"9":"7"}</strong><span>संभावित योजनाएँ</span><small>{matched?"प्रोफ़ाइल मिलान पूरा":"2 विवरण अपडेट करें"}</small></div></section><section className="schemeStats">{[["₹26,000","प्राप्त लाभ · इस वर्ष"],["3","सक्रिय आवेदन"],["2","आगामी समय-सीमाएँ"],[`${saved}`,"सहेजी योजनाएँ"]].map(x=><article key={x[1]}><strong>{x[0]}</strong><span>{x[1]}</span></article>)}</section><div className="schemeToolbar"><div>{["सभी","आवास","कृषि","महिला","शिक्षा"].map(x=><button className={filter===x?"active":""} key={x} onClick={()=>setFilter(x)}>{x}</button>)}</div><button onClick={()=>notify("योजना तुलना दृश्य खुला")}>⇄ तुलना करें</button></div><section className="schemeCards">{shown.map(s=><article key={s.name}><div className="schemeIcon">{s.icon}</div><div className="schemeInfo"><span>{s.cat} · केंद्र/राज्य योजना</span><h3>{s.name}</h3><p><b>अनुमानित लाभ</b> {s.benefit}</p><div><em>पात्रता मिलान <strong>{s.match}</strong></em><i><span style={{width:s.match}}/></i></div></div><aside><small>अंतिम तिथि</small><b>{s.deadline}</b><em>{s.status}</em><button onClick={()=>notify(`${s.name} का विवरण खोला गया`)}>विवरण और आवेदन →</button><button className="saveScheme" onClick={()=>{setSaved(saved+1);notify("योजना सहेजी गई")}}>♡ सहेजें</button></aside></article>)}</section><section className="schemeBottom"><div><h3>मेरे आवेदन</h3>{[["आवास योजना","दस्तावेज़ सत्यापन","65%"],["किसान सम्मान निधि","लाभ सक्रिय","100%"],["छात्रवृत्ति","ड्राफ्ट","25%"]].map(x=><article key={x[0]}><span>◎</span><div><b>{x[0]}</b><small>{x[1]}</small><i><em style={{width:x[2]}}/></i></div><button onClick={()=>notify(`${x[0]} की समयरेखा खोली गई`)}>ट्रैक करें</button></article>)}</div><aside><h3>ज़रूरी अगला कदम</h3><div className="schemeAlert"><span>!</span><p><b>आवास योजना की समय-सीमा निकट है</b>आय प्रमाणपत्र और मकान की फोटो 31 जुलाई तक जोड़ें।</p></div><button onClick={()=>notify("दस्तावेज़ वॉलेट खोला गया")}>दस्तावेज़ पूरा करें →</button><small>सहायता: ग्राम CSC · 1800-123-GRAM</small></aside></section></main></div></div>
 }
 
 function PaymentsHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
