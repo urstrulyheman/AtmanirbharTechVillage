@@ -48,6 +48,13 @@ export default function Home() {
   const [aiOpen, setAiOpen] = useState(false);
   const [layer, setLayer] = useState("परियोजनाएँ");
   const [toast, setToast] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authStep, setAuthStep] = useState<"choice" | "login" | "register" | "otp" | "success">("choice");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [role, setRole] = useState("नागरिक");
+  const [authError, setAuthError] = useState("");
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -57,6 +64,21 @@ export default function Home() {
   function notify(message: string) {
     setToast(message);
     window.setTimeout(() => setToast(""), 2800);
+  }
+
+  function openAuth(step: "choice" | "login" | "register" = "choice") {
+    setAuthStep(step); setAuthError(""); setAuthOpen(true);
+  }
+
+  function sendOtp() {
+    if (!/^\d{10}$/.test(phone)) { setAuthError("कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।"); return; }
+    if (authStep === "register" && fullName.trim().length < 3) { setAuthError("कृपया अपना पूरा नाम दर्ज करें।"); return; }
+    setAuthError(""); setAuthStep("otp");
+  }
+
+  function verifyOtp() {
+    if (otp !== "123456") { setAuthError("OTP सही नहीं है। डेमो के लिए 123456 दर्ज करें।"); return; }
+    setAuthError(""); setAuthStep("success");
   }
 
   return (
@@ -74,9 +96,20 @@ export default function Home() {
         <div className="headerActions">
           <button className="iconBtn" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
           <select aria-label="भाषा चुनें" value={language} onChange={(e) => {setLanguage(e.target.value); notify(`${e.target.value} भाषा चुनी गई`);}}><option>हिंदी</option><option>English</option><option>বাংলা</option><option>मराठी</option><option>ਪੰਜਾਬੀ</option></select>
-          <button className="login" onClick={() => notify("OTP लॉगिन जल्द खुलेगा")}>लॉगिन / पंजीकरण</button>
+          <button className="login" onClick={() => openAuth()}>लॉगिन / पंजीकरण</button>
         </div>
       </header>
+      {authOpen && <div className="authOverlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div className="authModal">
+          <button className="authClose" aria-label="बंद करें" onClick={() => setAuthOpen(false)}>×</button>
+          <div className="authBrand"><div className="brandMark"><span>अ</span></div><div><b>आत्मनिर्भर ग्राम</b><small>सुरक्षित नागरिक प्रवेश</small></div></div>
+          {authStep === "choice" && <div className="authContent"><span className="kicker">आपका डिजिटल ग्राम खाता</span><h2 id="auth-title">नमस्ते! कैसे आगे बढ़ना चाहेंगे?</h2><p>मोबाइल OTP से सुरक्षित रूप से लॉगिन करें या नया नागरिक खाता बनाएँ।</p><button className="authPrimary" onClick={() => setAuthStep("login")}><span>↗</span><div><b>मेरे पास खाता है</b><small>मोबाइल नंबर से लॉगिन करें</small></div><i>→</i></button><button className="authChoice" onClick={() => setAuthStep("register")}><span>＋</span><div><b>नया नागरिक पंजीकरण</b><small>अपना ग्राम डिजिटल प्रोफ़ाइल बनाएँ</small></div><i>→</i></button><div className="authTrust"><span>✓ OTP सुरक्षित</span><span>✓ आपकी सहमति आवश्यक</span><span>✓ डेटा गोपनीय</span></div></div>}
+          {(authStep === "login" || authStep === "register") && <div className="authContent"><button className="authBack" onClick={() => {setAuthStep("choice");setAuthError("");}}>← वापस</button><span className="kicker">{authStep === "login" ? "नागरिक लॉगिन" : "नया पंजीकरण"}</span><h2 id="auth-title">{authStep === "login" ? "अपने खाते में प्रवेश करें" : "अपना ग्राम प्रोफ़ाइल बनाएँ"}</h2><p>{authStep === "login" ? "पंजीकृत मोबाइल नंबर पर OTP भेजा जाएगा।" : "शुरू करने के लिए अपनी मूल जानकारी दें।"}</p>{authStep === "register" && <><label>पूरा नाम<input value={fullName} onChange={(e)=>setFullName(e.target.value)} placeholder="जैसे: सीमा देवी" autoComplete="name" /></label><label>भूमिका<select value={role} onChange={(e)=>setRole(e.target.value)}><option>नागरिक</option><option>किसान</option><option>उद्यमी</option><option>स्वयं सहायता समूह</option><option>शिक्षक</option><option>स्वास्थ्य कार्यकर्ता</option><option>पंचायत अधिकारी</option></select></label></>}<label>मोबाइल नंबर<div className="phoneField"><span>+91</span><input value={phone} onChange={(e)=>setPhone(e.target.value.replace(/\D/g,"").slice(0,10))} inputMode="numeric" placeholder="10 अंकों का नंबर" autoComplete="tel" /></div></label>{authError && <div className="authError">! {authError}</div>}<button className="authSubmit" onClick={sendOtp}>OTP भेजें <span>→</span></button><small className="consent">आगे बढ़कर आप उपयोग की शर्तों और गोपनीयता नीति से सहमत होते हैं।</small></div>}
+          {authStep === "otp" && <div className="authContent otpContent"><button className="authBack" onClick={() => {setAuthStep(fullName ? "register" : "login");setAuthError("");}}>← नंबर बदलें</button><div className="otpIcon">✉</div><h2 id="auth-title">OTP सत्यापन</h2><p>+91 {phone.slice(0,2)}••••{phone.slice(-4)} पर भेजा गया 6 अंकों का कोड दर्ज करें।</p><label>वन-टाइम पासवर्ड<input className="otpInput" value={otp} onChange={(e)=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="• • • • • •" autoFocus /></label><small className="demoOtp">डेमो OTP: <b>123456</b></small>{authError && <div className="authError">! {authError}</div>}<button className="authSubmit" onClick={verifyOtp}>सत्यापित करें <span>→</span></button><button className="resend" onClick={()=>notify("नया OTP भेज दिया गया")}>OTP दोबारा भेजें</button></div>}
+          {authStep === "success" && <div className="authContent successContent"><div className="successCheck">✓</div><span className="kicker">सत्यापन सफल</span><h2 id="auth-title">स्वागत है{fullName ? `, ${fullName}` : ""}!</h2><p>आपका {role} खाता सुरक्षित रूप से सत्यापित हो गया है। अब आप ग्राम सेवाओं का उपयोग कर सकते हैं।</p><div className="profilePreview"><span>{fullName ? fullName.charAt(0) : "न"}</span><div><b>{fullName || "नागरिक उपयोगकर्ता"}</b><small>{role} · देवपुर ग्राम पंचायत</small></div><em>सत्यापित</em></div><button className="authSubmit" onClick={()=>{setAuthOpen(false);notify("नागरिक डैशबोर्ड में आपका स्वागत है")}}>डैशबोर्ड खोलें <span>→</span></button></div>}
+          <div className="authHelp">सहायता चाहिए? <b>1800-123-GRAM</b></div>
+        </div>
+      </div>}
       {searchOpen && <div className="searchPanel"><div className="searchBox"><span>⌕</span><input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="सेवा, योजना, नौकरी या जानकारी खोजें…" /><button onClick={() => {setSearchOpen(false); setQuery("");}}>×</button></div>{query && <div className="searchResults">{results.length ? results.map((r) => <button key={r[0]} onClick={() => notify(`${r[0]} खोला गया`)}><span>{r[3]}</span><div><b>{r[0]}</b><small>{r[1]}</small></div><i>→</i></button>) : <p>कोई मिलती सेवा नहीं मिली। Gram Mitra से पूछें।</p>}</div>}</div>}
 
       <section id="home" className="hero">
@@ -85,7 +118,7 @@ export default function Home() {
           <div className="eyebrow">● आपका डिजिटल ग्राम साथी</div>
           <h1>आत्मनिर्भर ग्राम,<br/><em>समृद्ध भारत</em></h1>
           <p>कृषि, रोज़गार, शिक्षा, स्वास्थ्य, ऊर्जा और सुशासन — आपके गाँव की सभी सेवाएँ एक भरोसेमंद डिजिटल मंच पर।</p>
-          <div className="heroButtons"><button className="primary" onClick={() => document.getElementById("village")?.scrollIntoView({behavior:"smooth"})}>अपने गाँव को जानें <span>→</span></button><button className="secondary" onClick={() => notify("नागरिक पंजीकरण शुरू किया गया")}>नागरिक बनें</button></div>
+          <div className="heroButtons"><button className="primary" onClick={() => document.getElementById("village")?.scrollIntoView({behavior:"smooth"})}>अपने गाँव को जानें <span>→</span></button><button className="secondary" onClick={() => openAuth("register")}>नागरिक बनें</button></div>
           <div className="trust"><span>✓ सुरक्षित और गोपनीय</span><span>✓ 12 भाषाओं में</span><span>✓ ऑफलाइन भी उपलब्ध</span></div>
         </div>
         <div className="villageScene" aria-label="आधुनिक आत्मनिर्भर गाँव का दृश्य">
