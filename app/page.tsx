@@ -106,6 +106,7 @@ export default function Home() {
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
   const [digitalOpen, setDigitalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [paymentsOpen, setPaymentsOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -148,6 +149,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn" aria-label="भुगतान और प्रमाणपत्र" onClick={()=>setPaymentsOpen(true)}>₹</button>
           <button className="iconBtn noticeIcon" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
           <button className="iconBtn" aria-label="ऑफलाइन और डिजिटल पहुँच" onClick={()=>setDigitalOpen(true)}>⌁</button>
           <button className="iconBtn" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
@@ -271,10 +273,15 @@ export default function Home() {
       {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
+      {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function PaymentsHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ return <div className="payOverlay"><div className="payHub"><button className="authClose" onClick={close}>×</button><header><span>₹</span><div><b>ग्राम भुगतान एवं प्रमाणपत्र केंद्र</b><small>सुरक्षित UPI भुगतान · सत्यापित डिजिटल दस्तावेज़</small></div><em>🔒 सुरक्षित</em></header><main><section className="payHero"><div><span className="kicker">नागरिक खाता · सीमा देवी</span><h2>भुगतान करें, रसीद और प्रमाणपत्र तुरंत पाएँ</h2><p>पंचायत शुल्क, कर और सेवाओं का पारदर्शी डिजिटल रिकॉर्ड।</p></div><strong>₹1,280<small>कुल देय राशि</small></strong><button onClick={()=>notify("UPI भुगतान सफल · रसीद #PAY-2846")}>अभी भुगतान करें</button></section><div className="payGrid"><section><h3>देय भुगतान</h3>{[["जल उपयोग शुल्क","जुलाई–सितंबर 2026","₹360"],["संपत्ति कर","वित्त वर्ष 2026–27","₹820"],["निवास प्रमाणपत्र शुल्क","आवेदन AG-2048","₹100"]].map(x=><article key={x[0]}><span>₹</span><div><b>{x[0]}</b><small>{x[1]}</small></div><strong>{x[2]}</strong><button onClick={()=>notify(`${x[0]} भुगतान पृष्ठ खुला`)}>भुगतान</button></article>)}</section><section><h3>हाल के लेनदेन</h3>{[["PM किसान लाभ","15 जून","+₹2,000","credit"],["व्यवसाय लाइसेंस","28 मई","−₹500",""] , ["जल शुल्क","04 अप्रैल","−₹360",""]].map(x=><article key={x[0]}><span>✓</span><div><b>{x[0]}</b><small>{x[1]} · UPI सत्यापित</small></div><strong className={x[3]}>{x[2]}</strong><button onClick={()=>notify("डिजिटल रसीद डाउनलोड हुई")}>रसीद</button></article>)}</section></div><section className="certSection"><div><h3>मेरे डिजिटल प्रमाणपत्र</h3><button onClick={()=>notify("सभी प्रमाणपत्र वॉलेट में खोले गए")}>वॉलेट देखें →</button></div><div>{[["⌂","निवास प्रमाणपत्र","20 मार्च 2027","सत्यापित"],["₹","आय प्रमाणपत्र","14 जनवरी 2027","सत्यापित"],["▣","जाति प्रमाणपत्र","स्थायी","सत्यापित"],["🌾","किसान पंजीकरण","सक्रिय","सत्यापित"]].map(x=><article key={x[1]}><span>{x[0]}</span><div><b>{x[1]}</b><small>मान्य: {x[2]}</small><em>✓ {x[3]}</em></div><button onClick={()=>notify(`${x[1]} PDF डाउनलोड हुआ`)}>↧ PDF</button><button onClick={()=>notify(`${x[1]} QR सत्यापन खोला गया`)}>▦ QR</button></article>)}</div></section><section className="payActions">{[["↻","रिफंड ट्रैकर","1 अनुरोध जाँच में"],["▦","QR सत्यापन","प्रमाणपत्र जाँचें"],["⚙","ऑटो-पे","जल शुल्क अनुस्मारक"],["?","भुगतान सहायता","CSC या हेल्पलाइन"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} खोला गया`)}><span>{x[0]}</span><div><b>{x[1]}</b><small>{x[2]}</small></div></button>)}</section></main></div></div>
 }
 
 function AiCentre({close,notify}:{close:()=>void;notify:(message:string)=>void}){
