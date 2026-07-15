@@ -121,6 +121,7 @@ export default function Home() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [foodOpen, setFoodOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
+  const [flowAtlasOpen, setFlowAtlasOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -155,7 +156,7 @@ export default function Home() {
 
   const filteredServices = serviceCatalogue.filter((service) => service.title.includes(serviceSearch) || service.category.includes(serviceSearch));
 
-  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen].some(Boolean);
+  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen,flowAtlasOpen].some(Boolean);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -195,6 +196,7 @@ export default function Home() {
         </nav>
         <div className="headerActions">
           <button className="appLauncherBtn" aria-label="सभी ग्राम ऐप" onClick={()=>setLauncherOpen(true)}><span>▦</span> सभी ऐप</button>
+          <button className="iconBtn" aria-label="सभी ऐप फीचर और फ्लो एटलस" onClick={()=>setFlowAtlasOpen(true)}>⌘</button>
           <button className="iconBtn" aria-label="सहायता और CSC केंद्र" onClick={()=>setHelpOpen(true)}>?</button>
           <button className="iconBtn" aria-label="पशुधन डेयरी और पशु चिकित्सा" onClick={()=>setLivestockOpen(true)}>♉</button>
           <button className="iconBtn" aria-label="भूमि और संपत्ति अभिलेख" onClick={()=>setLandOpen(true)}>▧</button>
@@ -326,6 +328,7 @@ export default function Home() {
       {digitalOpen && <DigitalHub close={()=>setDigitalOpen(false)} notify={notify}/>} 
       {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
+      {flowAtlasOpen && <FlowAtlas close={()=>setFlowAtlasOpen(false)}/>} 
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
       {schemesOpen && <SchemesHub close={()=>setSchemesOpen(false)} notify={notify}/>} 
@@ -345,6 +348,48 @@ export default function Home() {
       {toast && <div className="toast" role="status" aria-live="polite">✓ {toast}</div>}
     </main>
   );
+}
+
+function FlowAtlas({close}:{close:()=>void}){
+ const apps=[
+  ["नागरिक सेवा केंद्र","नागरिक","/images/village-hero.png",["सेवा सूची","दस्तावेज़","आवेदन ट्रैकिंग"],["सेवा चुनें","पात्रता जाँच","आवेदन जमा","प्रमाणपत्र पाएँ"]],
+  ["सरकारी योजनाएँ","नागरिक","/images/village-hero.png",["पात्रता मिलान","लाभ विवरण","समय-सीमा"],["प्रोफ़ाइल पढ़ें","योजना मिलाएँ","दस्तावेज़ जोड़ें","लाभ ट्रैक करें"]],
+  ["नागरिक प्रोफ़ाइल","नागरिक","/images/village-hero.png",["परिवार रिकॉर्ड","कौशल","सहमति"],["OTP लॉगिन","विवरण जोड़ें","सत्यापन","सेवाएँ पाएँ"]],
+  ["भुगतान एवं प्रमाणपत्र","नागरिक","/images/village-products.png",["UPI","रसीद","QR प्रमाणपत्र"],["देय राशि देखें","भुगतान करें","रसीद पाएँ","दस्तावेज़ सहेजें"]],
+  ["खाद्य सुरक्षा एवं राशन","नागरिक","/images/village-products.png",["मासिक पात्रता","ई-कूपन","स्टॉक"],["कार्ड जाँचें","स्लॉट बुक करें","राशन लें","पर्ची सत्यापित करें"]],
+  ["सामाजिक कल्याण","नागरिक","/images/village-school-health.png",["पेंशन","आवास","समावेशन"],["ज़रूरत दर्ज करें","पात्रता जाँच","अधिकारी सत्यापन","सहायता प्राप्त"]],
+  ["स्मार्ट कृषि","कृषि","/images/village-hero.png",["मौसम","फसल सलाह","उपकरण"],["खेत दर्ज करें","जोखिम देखें","सेवा बुक करें","उपज बेचें"]],
+  ["पशुधन एवं डेयरी","कृषि","/images/village-hero.png",["टीकाकरण","पशु डॉक्टर","दूध संग्रह"],["पशु जोड़ें","स्वास्थ्य जाँच","सेवा बुक करें","आय ट्रैक करें"]],
+  ["भूमि एवं संपत्ति","कृषि","/images/village-hero.png",["खसरा","स्वामित्व","कर रिकॉर्ड"],["भूमि खोजें","रिकॉर्ड सत्यापित","अनुरोध जमा","नकल डाउनलोड"]],
+  ["रोज़गार एवं कौशल","आजीविका","/images/village-shg.png",["स्थानीय नौकरियाँ","AI मिलान","प्रशिक्षण"],["कौशल प्रोफ़ाइल","अवसर मिलान","आवेदन","नियुक्ति ट्रैक"]],
+  ["ग्राम बाज़ार","आजीविका","/images/village-products.png",["उत्पाद सूची","डिजिटल भुगतान","ऑर्डर"],["उत्पाद जोड़ें","खरीदार खोजें","ऑर्डर पूरा","भुगतान पाएँ"]],
+  ["स्थानीय उद्यम","आजीविका","/images/village-products.png",["पंजीकरण","ऋण","व्यापार विश्लेषण"],["उद्यम दर्ज करें","सहायता चुनें","आवेदन","विकास मापें"]],
+  ["महिला एवं SHG","आजीविका","/images/village-shg.png",["बचत","ऋण","सामूहिक ऑर्डर"],["समूह बनाएँ","लेखा दर्ज करें","उत्पाद बेचें","आय बाँटें"]],
+  ["स्वास्थ्य एवं कल्याण","स्वास्थ्य","/images/village-school-health.png",["टेलीमेडिसिन","टीकाकरण","दवा"],["स्वास्थ्य कार्ड","जोखिम जाँच","डॉक्टर बुक","फॉलो-अप"]],
+  ["स्वास्थ्य कार्यकर्ता","स्वास्थ्य","/images/village-school-health.png",["परिवार रिकॉर्ड","मातृ स्वास्थ्य","रेफरल"],["घर भ्रमण","रिकॉर्ड अपडेट","जोखिम पहचान","रेफरल पूरा"]],
+  ["आपातकाल एवं सुरक्षा","स्वास्थ्य","/images/village-school-health.png",["एक-टैप सहायता","स्थान","स्वयंसेवक"],["आपात प्रकार","स्थान साझा","सेवा भेजें","स्थिति बंद"]],
+  ["शिक्षा एवं कौशल","शिक्षा","/images/village-school-health.png",["डिजिटल कक्षा","छात्रवृत्ति","पाठ्यक्रम"],["सीखने प्रोफ़ाइल","पाठ चुनें","प्रगति दर्ज","प्रमाणपत्र"]],
+  ["विद्यालय एवं शिक्षक","शिक्षा","/images/village-school-health.png",["उपस्थिति","असाइनमेंट","मध्याह्न भोजन"],["कक्षा खोलें","रिकॉर्ड दर्ज","अभिभावक सूचना","रिपोर्ट"]],
+  ["जल सुरक्षा","विकास","/images/village-hero.png",["स्रोत मानचित्र","गुणवत्ता","रिसाव"],["स्थिति मापें","जोखिम पहचान","कार्य आदेश","समाधान सत्यापन"]],
+  ["नवीकरणीय ऊर्जा","विकास","/images/village-hero.png",["सौर उत्पादन","स्ट्रीटलाइट","कार्बन बचत"],["मीटर डेटा","कमी पहचान","मरम्मत","उत्पादन रिपोर्ट"]],
+  ["स्वच्छ ग्राम","विकास","/images/village-hero.png",["कचरा संग्रह","कम्पोस्ट","हॉटस्पॉट"],["फोटो शिकायत","जियो-टैग","सफाई कार्य","नागरिक पुष्टि"]],
+  ["GIS एवं अवसंरचना","विकास","/images/app-feature-atlas.png",["लेयर मानचित्र","परिसंपत्ति","वार्ड विश्लेषण"],["लेयर चुनें","स्थान देखें","रिकॉर्ड खोलें","कार्रवाई ट्रैक"]],
+  ["विकास परियोजनाएँ","विकास","/images/app-feature-atlas.png",["बजट","प्रगति फोटो","सामाजिक ऑडिट"],["परियोजना स्वीकृति","कार्य शुरू","जन निगरानी","ऑडिट पूर्ण"]],
+  ["डिजिटल ग्राम पहचान","विकास","/images/app-feature-atlas.png",["ग्राम प्रोफ़ाइल","स्कोर","फोटो गैलरी"],["डेटा संकलन","सूचक गणना","सार्वजनिक समीक्षा","प्रोफ़ाइल अपडेट"]],
+  ["पंचायत कमांड सेंटर","शासन","/images/app-feature-atlas.png",["बजट","अनुरोध","AI अलर्ट"],["डेटा प्राप्त","प्राथमिकता तय","अधिकारी कार्रवाई","परिणाम प्रकाशित"]],
+  ["जिला डैशबोर्ड","शासन","/images/app-feature-atlas.png",["ग्राम तुलना","फंड उपयोग","जोखिम"],["क्षेत्र फ़िल्टर","KPI तुलना","देरी पहचान","जिला निर्देश"]],
+  ["ग्राम सभा","शासन","/images/village-shg.png",["बैठक","मतदान","निर्णय"],["एजेंडा प्रकाशित","नागरिक भागीदारी","मत रिकॉर्ड","कार्यवाही ट्रैक"]],
+  ["शिकायत प्रबंधन","शासन","/images/app-feature-atlas.png",["शिकायत","एस्केलेशन","फीडबैक"],["समस्या दर्ज","अधिकारी नियुक्त","समाधान","नागरिक पुष्टि"]],
+  ["रिपोर्ट एवं विश्लेषण","शासन","/images/app-feature-atlas.png",["KPI","चार्ट","निर्यात"],["डेटा चुनें","फ़िल्टर लगाएँ","विश्लेषण","रिपोर्ट साझा"]],
+  ["गोपनीयता एवं सुरक्षा","डिजिटल","/images/app-feature-atlas.png",["सहमति","ऑडिट लॉग","डिवाइस सुरक्षा"],["पहचान सत्यापित","अनुमति दें","उपयोग रिकॉर्ड","पहुँच वापस लें"]],
+  ["ऑफलाइन डिजिटल पहुँच","डिजिटल","/images/app-feature-atlas.png",["लो-डेटा","ऑफलाइन फॉर्म","सिंक"],["फॉर्म सहेजें","बिना नेटवर्क भरें","कनेक्शन पाएँ","सुरक्षित सिंक"]],
+  ["सूचना एवं अलर्ट","डिजिटल","/images/app-feature-atlas.png",["योजना","मौसम","स्थिति अपडेट"],["प्राथमिकता चुनें","अलर्ट पाएँ","कार्रवाई करें","पढ़ा चिन्हित"]],
+  ["Gram Mitra AI","डिजिटल","/images/app-feature-atlas.png",["आवाज़ सहायता","योजना मिलान","पूर्वानुमान"],["सवाल पूछें","संदर्भ समझें","उत्तर पाएँ","अगली कार्रवाई"]],
+  ["CSC सहायता केंद्र","डिजिटल","/images/village-shg.png",["सहायक फॉर्म","घर सहायता","डिजिटल सीख"],["मदद चुनें","स्लॉट बुक","ग्राम साथी सहायता","अनुरोध पूर्ण"]]
+ ] as const;
+ const [query,setQuery]=useState(""); const [category,setCategory]=useState("सभी"); const [selected,setSelected]=useState(0);
+ const categories=["सभी",...Array.from(new Set(apps.map(a=>a[1])))]; const visible=apps.filter(a=>(category==="सभी"||a[1]===category)&&a[0].includes(query)); const current=apps[selected]??apps[0];
+ return <div className="flowOverlay"><div className="flowAtlas"><button className="authClose" onClick={close}>×</button><header><img src="/images/app-feature-atlas.png" alt="कृषि, स्वास्थ्य, शिक्षा, बाजार और डिजिटल शासन से जुड़ा आत्मनिर्भर गाँव"/><div><span className="kicker">33 ग्राम ऐप · एक डिजिटल ऑपरेटिंग सिस्टम</span><h2>Feature & Flow Atlas</h2><p>हर ऐप क्या करता है और नागरिक से परिणाम तक कैसे काम करता है—एक दृश्य में।</p></div><strong>33<small>ऐप फ्लो</small></strong></header><div className="flowTools"><label>⌕<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ऐप खोजें…"/></label><nav>{categories.map(c=><button className={category===c?"active":""} onClick={()=>setCategory(c)} key={c}>{c}</button>)}</nav></div><main><aside>{visible.map(a=>{const i=apps.indexOf(a);return <button className={selected===i?"active":""} onClick={()=>setSelected(i)} key={a[0]}><span>{i+1}</span><div><b>{a[0]}</b><small>{a[1]}</small></div><i>→</i></button>})}</aside><section className="flowDetail"><div className="flowImage"><img src={current[2]} alt={`${current[0]} फीचर दृश्य`}/><span>{current[1]}</span><h3>{current[0]}</h3></div><div className="featureChips">{current[3].map(x=><span key={x}>✓ {x}</span>)}</div><div className="flowDiagram" aria-label={`${current[0]} कार्य प्रवाह`}>{current[4].map((step,i)=><div key={step}><span>{i+1}</span><b>{step}</b>{i<current[4].length-1&&<i>→</i>}</div>)}</div><footer><span>इनपुट</span><b>नागरिक/अधिकारी अनुरोध</b><i>→</i><span>आउटपुट</span><b>सत्यापित सेवा एवं ट्रैक करने योग्य परिणाम</b></footer></section></main></div></div>
 }
 
 function FoodHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
