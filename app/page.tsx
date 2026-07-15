@@ -57,6 +57,7 @@ export default function Home() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiCentreOpen, setAiCentreOpen] = useState(false);
   const [layer, setLayer] = useState("परियोजनाएँ");
   const [toast, setToast] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
@@ -251,7 +252,7 @@ export default function Home() {
       </div></div>}
 
       <div className="accessibility"><button aria-label="बड़ा अक्षर" className={largeText?"selected":""} onClick={()=>setLargeText(!largeText)}>A+</button><button aria-label="हाई कॉन्ट्रास्ट" className={highContrast?"selected":""} onClick={()=>setHighContrast(!highContrast)}>◐</button><button aria-label="आवाज़ मार्गदर्शन" onClick={()=>notify("आवाज़ मार्गदर्शन चालू है")}>🔊</button></div>
-      <button className="aiFab" onClick={()=>setAiOpen(!aiOpen)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
+      <button className="aiFab" onClick={()=>setAiCentreOpen(true)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
       {aiOpen && <aside className="aiChat"><div className="chatHead"><span>✦</span><div><b>Gram Mitra AI</b><small>● आपकी भाषा में मदद के लिए तैयार</small></div><button onClick={()=>setAiOpen(false)}>×</button></div><div className="chatBody"><p className="bot">नमस्ते! मैं आपकी योजना, खेती, नौकरी, स्वास्थ्य और शिकायत से जुड़ी मदद कर सकता हूँ।</p><b>आप क्या जानना चाहते हैं?</b><div className="suggestions"><button onClick={()=>notify("योजना पात्रता जाँच शुरू")}>मेरे लिए कौन सी योजना है?</button><button onClick={()=>notify("आज का मंडी भाव खोला")}>आज का मंडी भाव</button><button onClick={()=>notify("शिकायत स्थिति खोजी जा रही है")}>शिकायत की स्थिति</button></div></div><div className="chatInput"><button aria-label="आवाज़ से बोलें">🎙</button><input placeholder="अपना सवाल लिखें…"/><button onClick={()=>notify("संदेश भेजा गया")}>➤</button></div></aside>}
       <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><a href="#village"><span>◎</span>गाँव</a><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>setProfileOpen(true)}><span>●</span>प्रोफ़ाइल</button></nav>
       {marketOpen && <MarketHub category={marketCategory} setCategory={setMarketCategory} cart={cartCount} add={()=>{setCartCount(cartCount+1);notify("उत्पाद कार्ट में जोड़ा गया")}} close={()=>setMarketOpen(false)}/>} 
@@ -269,10 +270,15 @@ export default function Home() {
       {digitalOpen && <DigitalHub close={()=>setDigitalOpen(false)} notify={notify}/>} 
       {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
+      {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function AiCentre({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ return <div className="aicOverlay"><div className="aicHub"><button className="authClose" onClick={close}>×</button><header><span>✦</span><div><b>Gram Mitra AI Intelligence Centre</b><small>हिंदी · English · भोजपुरी · आवाज़ सहायता</small></div><em>● सक्रिय</em></header><main><section className="aicHero"><div><span className="kicker">आपका बुद्धिमान ग्राम साथी</span><h2>पूछें, समझें और सही अगला कदम पाएँ</h2><p>योजनाओं, दस्तावेज़ों, खेती, नौकरी, स्वास्थ्य और ग्राम विकास में सरल सहायता।</p><div><button onClick={()=>notify("आवाज़ सुनना शुरू हुआ")}>🎙 बोलकर पूछें</button><button onClick={()=>notify("दस्तावेज़ समझने का विकल्प खुला")}>▣ दस्तावेज़ समझें</button></div></div><strong>10<small>विकास संकेत<br/>निगरानी में</small></strong></section><section className="aicTools">{[["◎","योजना पात्रता","आपके परिवार से मेल"],["🌾","फसल सलाह","मौसम और रोग जोखिम"],["⚒","नौकरी मिलान","कौशल के अनुसार"],["+","स्वास्थ्य सहायता","डॉक्टर और शिविर"],["!","शिकायत सहायक","बोलकर दर्ज करें"],["₹","बजट समझें","सरल भाषा में"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} शुरू हुआ`)}><span>{x[0]}</span><div><b>{x[1]}</b><small>{x[2]}</small></div></button>)}</section><div className="aicGrid"><section><h3>पूर्वानुमान एवं प्राथमिक जोखिम</h3>{[["जल संकट","वार्ड 4 में 21 दिन में मध्यम जोखिम","86%","high"],["फसल रोग","10 किसान पीला रतुआ जोखिम में","78%","medium"],["विद्यालय ड्रॉपआउट","7 छात्रों को सहायता की आवश्यकता","74%","medium"],["ऊर्जा कमी","अगले सप्ताह उत्पादन 8% कम संभव","69%","low"]].map(x=><article key={x[0]}><span className={x[3]}>!</span><div><b>{x[0]}</b><small>{x[1]}</small></div><em>{x[2]} विश्वास</em><button onClick={()=>notify(`${x[0]} कार्रवाई योजना खोली गई`)}>कार्रवाई →</button></article>)}</section><section><h3>आज के अनुशंसित कार्य</h3>{[["27 परिवारों का आवास सत्यापन","उच्च प्रभाव"],["वार्ड 4 जल आपूर्ति योजना","तत्काल"],["10 किसानों को रोग सलाह भेजें","आज"],["8 स्ट्रीटलाइट मरम्मत आदेश","प्रगति में"]].map(x=><article key={x[0]}><span>✓</span><div><b>{x[0]}</b><small>{x[1]}</small></div><button onClick={()=>notify(`${x[0]} शुरू किया गया`)}>शुरू करें</button></article>)}<div className="aiTransparency">◉ AI सुझाव सहायक हैं; अंतिम निर्णय नागरिक या अधिकृत अधिकारी का होता है।</div></section></div></main></div></div>
 }
 
 function VillageProfile({close,notify}:{close:()=>void;notify:(message:string)=>void}){
