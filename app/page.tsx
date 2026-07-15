@@ -103,6 +103,7 @@ export default function Home() {
   const [sabhaOpen, setSabhaOpen] = useState(false);
   const [shgOpen, setShgOpen] = useState(false);
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
+  const [digitalOpen, setDigitalOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -144,6 +145,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn" aria-label="ऑफलाइन और डिजिटल पहुँच" onClick={()=>setDigitalOpen(true)}>⌁</button>
           <button className="iconBtn" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
           <select aria-label="भाषा चुनें" value={language} onChange={(e) => {setLanguage(e.target.value); notify(`${e.target.value} भाषा चुनी गई`);}}><option>हिंदी</option><option>English</option><option>বাংলা</option><option>मराठी</option><option>ਪੰਜਾਬੀ</option></select>
           <button className="login" onClick={() => openAuth()}>लॉगिन / पंजीकरण</button>
@@ -261,10 +263,15 @@ export default function Home() {
       {sabhaOpen && <GramSabhaHub close={()=>setSabhaOpen(false)} notify={notify}/>} 
       {shgOpen && <ShgHub close={()=>setShgOpen(false)} notify={notify}/>} 
       {enterpriseOpen && <EnterpriseHub close={()=>setEnterpriseOpen(false)} notify={notify}/>} 
+      {digitalOpen && <DigitalHub close={()=>setDigitalOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function DigitalHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ return <div className="digitalOverlay"><div className="digitalHub"><button className="authClose" onClick={close}>×</button><header><span>⌁</span><div><b>डिजिटल पहुँच एवं ऑफलाइन सेवा केंद्र</b><small>कम नेटवर्क में भी ग्राम सेवाएँ</small></div><em>● नेटवर्क अच्छा है</em></header><main><section className="digitalHero"><div><span className="kicker">आपका फोन सेवा के लिए तैयार है</span><h2>जहाँ नेटवर्क कम, वहाँ भी काम जारी</h2><p>फॉर्म ऑफलाइन सहेजें, सेवा पैक डाउनलोड करें और कनेक्शन लौटते ही सुरक्षित सिंक करें।</p></div><strong>94<small>%<br/>डिजिटल तैयारी</small></strong></section><div className="digitalKpis">{[["ऑफलाइन ड्राफ्ट","3","सुरक्षित"],["सिंक लंबित","2","1.4 MB"],["सेवा पैक","8","डाउनलोडेड"],["डेटा बचत","68%","लो-डेटा मोड"],["डिवाइस सुरक्षा","सुरक्षित","आज जाँचा"]].map(k=><article key={k[0]}><small>{k[0]}</small><b>{k[1]}</b><span>{k[2]}</span></article>)}</div><div className="digitalGrid"><section><h3>कनेक्टिविटी मोड</h3>{[["लो-डेटा मोड","चित्र कम, सेवा तेज़","चालू"],["ऑफलाइन फॉर्म","बिना नेटवर्क आवेदन भरें","चालू"],["स्वचालित सिंक","Wi‑Fi पर ड्राफ्ट भेजें","चालू"],["आवाज़ मार्गदर्शन","हिंदी में सुनकर चलें","बंद"]].map(x=><article key={x[0]}><span>⌁</span><div><b>{x[0]}</b><small>{x[1]}</small></div><button onClick={()=>notify(`${x[0]} सेटिंग बदली गई`)}>{x[2]}</button></article>)}</section><section><h3>सहेजे हुए ड्राफ्ट</h3>{[["आय प्रमाणपत्र आवेदन","आज 10:24","80%"],["जल रिसाव शिकायत","कल 16:40","100%"],["PM किसान सत्यापन","12 जुलाई","45%"]].map(x=><article key={x[0]}><span>▣</span><div><b>{x[0]}</b><small>{x[1]} · {x[2]}</small></div><button onClick={()=>notify(`${x[0]} खोला गया`)}>जारी रखें</button></article>)}<button className="syncAll" onClick={()=>notify("सभी तैयार ड्राफ्ट सिंक किए गए")}>↻ अभी सिंक करें</button></section></div><section className="digitalActions">{[["↧","सेवा पैक","फॉर्म और निर्देश ऑफलाइन रखें"],["🎙","आवाज़ नेविगेशन","अपनी भाषा में बोलकर चलें"],["⌂","CSC सहायता","नज़दीकी सेवा केंद्र पाएँ"],["🔒","डिवाइस सुरक्षा","OTP और सत्र जाँचें"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} खोला गया`)}><span>{x[0]}</span><div><b>{x[1]}</b><small>{x[2]}</small></div></button>)}</section></main></div></div>
 }
 
 function EnterpriseHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
