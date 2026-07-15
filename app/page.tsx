@@ -95,6 +95,8 @@ export default function Home() {
   const [energyOpen, setEnergyOpen] = useState(false);
   const [energyTab, setEnergyTab] = useState("ऊर्जा अवलोकन");
   const [cleanOpen, setCleanOpen] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [emergencyType, setEmergencyType] = useState("");
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -182,7 +184,7 @@ export default function Home() {
 
       <section id="services" className="section alt">
         <div className="sectionHead centered"><div><span className="kicker">एक क्लिक में ग्राम सेवाएँ</span><h2>आज आप क्या करना चाहते हैं?</h2><p>सरकारी दफ्तरों की कतार नहीं — सेवाएँ अब आपके फोन पर</p></div></div>
-        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 1 ? setJobsOpen(true) : index === 2 ? setHealthOpen(true) : index === 3 ? setMarketOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
+        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 1 ? setJobsOpen(true) : index === 2 ? setHealthOpen(true) : index === 3 ? setMarketOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : index === 7 ? setEmergencyOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
         <div className="helpline"><span>🎙</span><div><b>पढ़ने या टाइप करने में मदद चाहिए?</b><small>Gram Mitra AI से अपनी भाषा में बोलकर पूछें</small></div><button onClick={() => setAiOpen(true)}>अभी बोलें</button></div>
       </section>
 
@@ -247,10 +249,16 @@ export default function Home() {
       {waterOpen && <WaterHub view={waterView} setView={setWaterView} close={()=>setWaterOpen(false)} notify={notify}/>} 
       {energyOpen && <EnergyHub tab={energyTab} setTab={setEnergyTab} close={()=>setEnergyOpen(false)} notify={notify}/>} 
       {cleanOpen && <CleanHub close={()=>setCleanOpen(false)} notify={notify}/>} 
+      {emergencyOpen && <EmergencyHub selected={emergencyType} select={setEmergencyType} close={()=>{setEmergencyOpen(false);setEmergencyType("")}} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function EmergencyHub({selected,select,close,notify}:{selected:string;select:(value:string)=>void;close:()=>void;notify:(message:string)=>void}){
+  const services=[["एम्बुलेंस","108","🚑","medical"],["पुलिस","112","🛡","police"],["अग्निशमन","101","🔥","fire"],["महिला सुरक्षा","1091","♀","women"],["बाल सुरक्षा","1098","♡","child"],["बाढ़ / आपदा","1070","⚠","disaster"]];
+  return <div className="emergencyOverlay" role="dialog" aria-modal="true"><div className="emergencyHub"><button className="authClose" onClick={close}>×</button><header><div className="emergencyLogo">SOS</div><div><b>ग्राम आपातकालीन एवं सुरक्षा केंद्र</b><small>24×7 सहायता · देवपुर नियंत्रण कक्ष से जुड़ा</small></div><span>● सभी सेवाएँ सक्रिय</span></header><main>{!selected?<><section className="sosHero"><div><span>आप सुरक्षित हैं — सहायता एक टैप दूर</span><h2>किस आपात स्थिति में मदद चाहिए?</h2><p>बटन दबाते ही आपका स्थान और ग्राम प्रोफ़ाइल संबंधित सहायता केंद्र को सुरक्षित रूप से भेजी जाएगी।</p></div><button onClick={()=>notify("लाइव स्थान परिवार और ग्राम नियंत्रण कक्ष से साझा हुआ")}>⌖ लाइव स्थान साझा करें</button></section><div className="emergencyButtons">{services.map(s=><button className={s[3]} key={s[0]} onClick={()=>select(s[0])}><span>{s[2]}</span><div><b>{s[0]}</b><small>हेल्पलाइन {s[1]}</small></div><i>एक टैप कॉल →</i></button>)}</div><div className="emergencyGrid"><section className="nearbyPanel"><div className="emTitle"><div><b>नज़दीकी सहायता सुविधाएँ</b><small>आपके वर्तमान स्थान से दूरी</small></div><button>मानचित्र देखें</button></div>{[["प्राथमिक स्वास्थ्य केंद्र","1.8 किमी","8 मिनट","+"],["देवपुर पुलिस चौकी","3.2 किमी","11 मिनट","🛡"],["अग्निशमन उपकेंद्र","7.4 किमी","18 मिनट","🔥"],["बाढ़ राहत आश्रय","1.1 किमी","पंचायत भवन","⌂"]].map(f=><article key={f[0]}><span>{f[3]}</span><div><b>{f[0]}</b><small>{f[1]}</small></div><em>{f[2]}</em><button onClick={()=>notify(`${f[0]} का मार्ग खोला गया`)}>दिशा →</button></article>)}</section><section className="volunteerPanel"><div className="emTitle"><div><b>ग्राम स्वयंसेवक नेटवर्क</b><small>आपके पास उपलब्ध प्रशिक्षित सदस्य</small></div></div><div className="volunteerCount"><strong>24</strong><span>सक्रिय स्वयंसेवक<small>6 प्राथमिक चिकित्सा · 8 आपदा प्रतिक्रिया</small></span></div>{[["राकेश यादव","320 मी","प्राथमिक चिकित्सा"],["पूजा सिंह","540 मी","महिला सुरक्षा"],["अमित कुमार","780 मी","आपदा प्रतिक्रिया"]].map(v=><article key={v[0]}><span>{v[0][0]}</span><div><b>{v[0]}</b><small>{v[2]}</small></div><em>{v[1]}</em></article>)}<button onClick={()=>notify("नज़दीकी स्वयंसेवकों को सहायता संदेश भेजा गया")}>स्वयंसेवक सहायता माँगें</button></section></div><section className="safetyAlerts"><article><span>☔</span><div><b>मध्यम वर्षा की चेतावनी</b><small>अगले 48 घंटे · निचले क्षेत्रों में सावधानी रखें</small></div><button>तैयारी मार्गदर्शिका</button></article><article><span>⌂</span><div><b>निकटतम सुरक्षित आश्रय</b><small>पंचायत भवन · क्षमता 450 व्यक्ति</small></div><button>मार्ग देखें</button></article><article><span>📞</span><div><b>मेरे आपात संपर्क</b><small>3 परिवार सदस्य और 1 पड़ोसी जुड़े</small></div><button>संपादित करें</button></article></section></>:<section className="dispatchConfirm"><button className="backEmergency" onClick={()=>select("")}>← सहायता विकल्प</button><div className="dispatchPulse">{services.find(s=>s[0]===selected)?.[2]}</div><span className="kicker">{selected} सहायता</span><h2>सहायता अनुरोध भेजने के लिए तैयार</h2><p>आपका लाइव स्थान, नाम और आपात संपर्क सुरक्षित रूप से नियंत्रण कक्ष को भेजे जाएंगे।</p><div className="locationConfirm"><span>⌖</span><div><b>स्थान मिल गया</b><small>वार्ड 4, देवपुर · सटीकता 12 मीटर</small></div><em>सत्यापित</em></div><button className="dispatchNow" onClick={()=>{notify(`${selected} सहायता रवाना की गई`);select("")}}>अभी {selected} सहायता भेजें</button><small>गलती से दबाया? 10 सेकंड के भीतर अनुरोध रद्द किया जा सकता है।</small></section>}</main></div></div>
 }
 
 function CleanHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
