@@ -117,6 +117,7 @@ export default function Home() {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [landOpen, setLandOpen] = useState(false);
   const [livestockOpen, setLivestockOpen] = useState(false);
+  const [launcherOpen, setLauncherOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -131,6 +132,12 @@ export default function Home() {
 
   function openAuth(step: "choice" | "login" | "register" = "choice") {
     setAuthStep(step); setAuthError(""); setAuthOpen(true);
+  }
+
+  function launchModule(id:string){
+    setLauncherOpen(false);
+    const actions:Record<string,()=>void>={services:()=>setServiceHubOpen(true),schemes:()=>setSchemesOpen(true),profile:()=>setProfileOpen(true),payments:()=>setPaymentsOpen(true),security:()=>setSecurityOpen(true),agriculture:()=>setAgricultureOpen(true),livestock:()=>setLivestockOpen(true),jobs:()=>setJobsOpen(true),market:()=>setMarketOpen(true),enterprise:()=>setEnterpriseOpen(true),shg:()=>setShgOpen(true),health:()=>setHealthOpen(true),healthworker:()=>setHealthWorkerOpen(true),education:()=>setEducationOpen(true),school:()=>setSchoolOpen(true),water:()=>setWaterOpen(true),energy:()=>setEnergyOpen(true),clean:()=>setCleanOpen(true),welfare:()=>setWelfareOpen(true),land:()=>setLandOpen(true),panchayat:()=>setPanchayatOpen(true),district:()=>setDistrictOpen(true),projects:()=>setProjectsOpen(true),sabha:()=>setSabhaOpen(true),grievance:()=>setGrievanceOpen(true),emergency:()=>setEmergencyOpen(true),gis:()=>setGisOpen(true),reports:()=>setReportsOpen(true),ai:()=>setAiCentreOpen(true),digital:()=>setDigitalOpen(true),notifications:()=>setNotificationsOpen(true)};
+    actions[id]?.();
   }
 
   function sendOtp() {
@@ -159,6 +166,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="appLauncherBtn" aria-label="सभी ग्राम ऐप" onClick={()=>setLauncherOpen(true)}><span>▦</span> सभी ऐप</button>
           <button className="iconBtn" aria-label="पशुधन डेयरी और पशु चिकित्सा" onClick={()=>setLivestockOpen(true)}>♉</button>
           <button className="iconBtn" aria-label="भूमि और संपत्ति अभिलेख" onClick={()=>setLandOpen(true)}>▧</button>
           <button className="iconBtn" aria-label="विकास परियोजना और सामाजिक ऑडिट" onClick={()=>setProjectsOpen(true)}>⚒</button>
@@ -303,10 +311,24 @@ export default function Home() {
       {projectsOpen && <ProjectsHub close={()=>setProjectsOpen(false)} notify={notify}/>} 
       {landOpen && <LandHub close={()=>setLandOpen(false)} notify={notify}/>} 
       {livestockOpen && <LivestockHub close={()=>setLivestockOpen(false)} notify={notify}/>} 
+      {launcherOpen && <AppLauncher close={()=>setLauncherOpen(false)} launch={launchModule}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function AppLauncher({close,launch}:{close:()=>void;launch:(id:string)=>void}){
+ const [role,setRole]=useState("सभी"); const [search,setSearch]=useState("");
+ const apps=[
+  ["services","▦","नागरिक सेवा केंद्र","प्रमाणपत्र, आवेदन और ट्रैकिंग","नागरिक"],["schemes","◎","सरकारी योजनाएँ","पात्रता, लाभ और समय-सीमा","नागरिक"],["profile","●","नागरिक प्रोफ़ाइल","परिवार और दस्तावेज़ वॉलेट","नागरिक"],["payments","₹","भुगतान एवं प्रमाणपत्र","कर, शुल्क, रसीद और QR","नागरिक"],["security","◈","गोपनीयता एवं सुरक्षा","सहमति, उपकरण और ऑडिट","नागरिक"],["welfare","♡","सामाजिक कल्याण","पेंशन, राशन और परिवार सहायता","नागरिक"],["land","▧","भूमि एवं संपत्ति","खतौनी, नक्शा और नामांतरण","नागरिक"],
+  ["agriculture","🌾","स्मार्ट कृषि","फसल, मौसम, मृदा और उपकरण","किसान"],["livestock","♉","पशुधन एवं डेयरी","पशु स्वास्थ्य, दूध और बीमा","किसान"],["market","◈","ग्राम बाज़ार","स्थानीय उत्पाद और ऑर्डर","व्यवसाय"],["jobs","⚒","रोज़गार एवं कौशल","नौकरी मिलान और प्रशिक्षण","व्यवसाय"],["enterprise","▣","उद्यम केंद्र","व्यवसाय, ऋण और विश्लेषण","व्यवसाय"],["shg","●","महिला SHG केंद्र","बचत, ऋण और सामूहिक ऑर्डर","व्यवसाय"],
+  ["health","+","स्वास्थ्य एवं कल्याण","डॉक्टर, टेलीमेडिसिन और परिवार कार्ड","स्वास्थ्य"],["healthworker","⚕","स्वास्थ्य कार्यकर्ता","टीकाकरण, मातृ देखभाल और रेफरल","स्वास्थ्य"],["education","▦","शिक्षा एवं कौशल","कक्षाएँ, छात्रवृत्ति और सीखना","शिक्षा"],["school","▤","विद्यालय संचालन","उपस्थिति, भोजन और असाइनमेंट","शिक्षा"],
+  ["panchayat","⌂","पंचायत कमांड केंद्र","बजट, अनुरोध और ग्राम KPI","अधिकारी"],["district","◎","जिला डैशबोर्ड","बहु-ग्राम तुलना और रिपोर्ट","अधिकारी"],["projects","⚒","परियोजना एवं सामाजिक ऑडिट","बजट, प्रगति और सार्वजनिक साक्ष्य","अधिकारी"],["sabha","⚖","ग्राम सभा","बैठक, प्रस्ताव और मतदान","अधिकारी"],["reports","▥","रिपोर्ट एवं विश्लेषण","चार्ट, तुलना और निर्यात","अधिकारी"],["gis","◎","GIS मानचित्र","संपत्ति, परियोजना और जोखिम परतें","अधिकारी"],
+  ["water","💧","जल सुरक्षा","स्रोत, गुणवत्ता और आपूर्ति","विकास"],["energy","☀","नवीकरणीय ऊर्जा","सौर, बिजली और कार्बन बचत","विकास"],["clean","♻","स्वच्छ ग्राम","कचरा, सफाई और शिकायत","विकास"],["grievance","!","शिकायत प्रबंधन","दर्ज करें, ट्रैक करें और प्रतिक्रिया दें","विकास"],["emergency","☎","आपात सहायता","एम्बुलेंस, पुलिस और आपदा","विकास"],["digital","⌁","ऑफलाइन एवं डिजिटल पहुँच","कम डेटा, CSC और सिंक","विकास"],["notifications","♢","सूचना केंद्र","अलर्ट, समय-सीमा और अपडेट","विकास"],["ai","✦","Gram Mitra AI","आवाज़ और बुद्धिमान सहायता","विकास"]
+ ];
+ const visible=apps.filter(a=>(role==="सभी"||a[4]===role)&&a.slice(2,4).join(" ").toLowerCase().includes(search.toLowerCase()));
+ return <div className="launcherOverlay"><div className="launcherHub"><button className="authClose" onClick={close}>×</button><header><div className="launcherLogo">▦</div><div><span className="kicker">आत्मनिर्भर ग्राम डिजिटल ऑपरेटिंग सिस्टम</span><h2>सभी ग्राम ऐप और कार्यक्षेत्र</h2><p>अपनी भूमिका या ज़रूरत के अनुसार सही सेवा तुरंत खोलें।</p></div><label><span>⌕</span><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="ऐप या सेवा खोजें…"/></label></header><nav>{["सभी","नागरिक","किसान","व्यवसाय","स्वास्थ्य","शिक्षा","अधिकारी","विकास"].map(x=><button key={x} className={role===x?"active":""} onClick={()=>setRole(x)}>{x}</button>)}</nav><main><div className="launcherIntro"><span>{visible.length}</span><div><b>{role==="सभी"?"सभी उपलब्ध ऐप":`${role} कार्यक्षेत्र`}</b><small>सुरक्षित, भूमिका-आधारित और मोबाइल-अनुकूल सेवाएँ</small></div><button onClick={()=>launch("ai")}>✦ Gram Mitra से पूछें</button></div><section>{visible.map(a=><button key={a[0]} onClick={()=>launch(a[0])}><span>{a[1]}</span><div><b>{a[2]}</b><small>{a[3]}</small><em>{a[4]}</em></div><i>→</i></button>)}</section>{visible.length===0&&<div className="launcherEmpty"><span>⌕</span><h3>कोई ऐप नहीं मिला</h3><p>दूसरा शब्द खोजें या सभी भूमिकाएँ चुनें।</p></div>}</main><footer><span>◈ आपकी भूमिका और सहमति के अनुसार जानकारी दिखाई जाती है</span><span>● 31 ऐप उपलब्ध · अंतिम अपडेट आज</span></footer></div></div>
 }
 
 function LivestockHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
