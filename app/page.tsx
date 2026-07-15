@@ -108,6 +108,7 @@ export default function Home() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [paymentsOpen, setPaymentsOpen] = useState(false);
   const [schemesOpen, setSchemesOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -150,6 +151,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn" aria-label="रिपोर्ट और ग्राम विश्लेषण" onClick={()=>setReportsOpen(true)}>▥</button>
           <button className="iconBtn" aria-label="सरकारी योजनाएँ और लाभ" onClick={()=>setSchemesOpen(true)}>◎</button>
           <button className="iconBtn" aria-label="भुगतान और प्रमाणपत्र" onClick={()=>setPaymentsOpen(true)}>₹</button>
           <button className="iconBtn noticeIcon" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
@@ -277,10 +279,17 @@ export default function Home() {
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
       {schemesOpen && <SchemesHub close={()=>setSchemesOpen(false)} notify={notify}/>} 
+      {reportsOpen && <ReportsHub close={()=>setReportsOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function ReportsHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ const [period,setPeriod]=useState("2026–27"); const [sector,setSector]=useState("समग्र विकास");
+ const bars=[42,55,51,63,68,72,77,82];
+ return <div className="reportOverlay"><div className="reportHub"><button className="authClose" onClick={close}>×</button><header><span>▥</span><div><b>ग्राम रिपोर्ट एवं विकास विश्लेषण</b><small>प्रमाणित संकेतक · वार्ड-स्तरीय तुलना · सार्वजनिक डेटा</small></div><button onClick={()=>notify("PDF रिपोर्ट तैयार हुई")}>↧ रिपोर्ट डाउनलोड</button></header><main><section className="reportHead"><div><span className="kicker">देवपुर ग्राम पंचायत</span><h2>विकास का स्पष्ट और मापने योग्य चित्र</h2><p>आय, रोज़गार, कृषि, जल, शिक्षा, स्वास्थ्य और बजट की प्रगति एक जगह।</p></div><label>वित्त वर्ष<select value={period} onChange={e=>setPeriod(e.target.value)}><option>2026–27</option><option>2025–26</option><option>2024–25</option></select></label><label>क्षेत्र<select value={sector} onChange={e=>setSector(e.target.value)}><option>समग्र विकास</option><option>कृषि</option><option>जल सुरक्षा</option><option>शिक्षा</option><option>स्वास्थ्य</option></select></label></section><section className="reportKpis">{[["82/100","आत्मनिर्भरता स्कोर","+6 अंक"],["₹8.4 Cr","ग्राम आय","+14%"],["1,204","रोज़गार सृजित","+128"],["78%","योजना कवरेज","+9%"],["91%","शिकायत समाधान","4.2 दिन"]].map(x=><article key={x[1]}><span>{x[1]}</span><strong>{x[0]}</strong><em>{x[2]}</em></article>)}</section><div className="reportGrid"><section className="growthChart"><div className="reportTitle"><div><b>ग्राम आत्मनिर्भरता वृद्धि</b><small>पिछली 8 तिमाहियाँ · {sector}</small></div><em>↑ 40 अंक</em></div><div className="barChart">{bars.map((b,i)=><div key={i}><span style={{height:`${b}%`}}><i>{b}</i></span><small>Q{(i%4)+1}<br/>{i<4?"25":"26"}</small></div>)}</div></section><section className="sectorChart"><div className="reportTitle"><div><b>क्षेत्र प्रदर्शन</b><small>लक्ष्य के मुकाबले</small></div></div>{[["स्वच्छता",91],["कृषि",88],["महिला भागीदारी",86],["शिक्षा",84],["ऊर्जा",81],["जल सुरक्षा",64]].map(x=><article key={x[0]}><span>{x[0]}</span><i><em style={{width:`${x[1]}%`}}/></i><b>{x[1]}</b></article>)}</section><section className="wardTable"><div className="reportTitle"><div><b>वार्ड तुलना</b><small>प्राथमिक विकास संकेतक</small></div><button onClick={()=>notify("वार्ड तुलना CSV डाउनलोड हुई")}>CSV ↧</button></div><table><thead><tr><th>वार्ड</th><th>स्कोर</th><th>रोज़गार</th><th>जल</th><th>शिक्षा</th><th>स्थिति</th></tr></thead><tbody>{[["वार्ड 1","86","78%","सुरक्षित","92%","अग्रणी"],["वार्ड 2","81","71%","सुरक्षित","86%","अच्छा"],["वार्ड 3","79","69%","मध्यम","83%","ध्यान"],["वार्ड 4","68","62%","जोखिम","76%","प्राथमिकता"]].map(r=><tr key={r[0]}>{r.slice(0,5).map(c=><td key={c}>{c}</td>)}<td><em className={r[5]==="प्राथमिकता"?"risk":""}>{r[5]}</em></td></tr>)}</tbody></table></section><section className="reportInsight"><div className="reportTitle"><div><b>Gram Mitra विश्लेषण</b><small>डेटा से सुझाए गए अगले कदम</small></div><span>✦ AI</span></div>{[["जल सुरक्षा","वार्ड 4 में भूजल 12% घटा","तत्काल"],["रोज़गार","सौर तकनीशियन के 18 नए अवसर","अवसर"],["शिक्षा","वार्ड 3 में उपस्थिति 5% कम","निगरानी"]].map(x=><article key={x[0]}><span>!</span><div><b>{x[0]}</b><small>{x[1]}</small></div><em>{x[2]}</em></article>)}<button onClick={()=>notify("विस्तृत AI कार्रवाई रिपोर्ट खुली")}>पूरी कार्रवाई रिपोर्ट →</button></section></div><section className="reportExports"><div><b>डेटा निर्यात और साझा रिपोर्ट</b><small>चयनित अवधि: {period} · {sector}</small></div>{[["PDF","प्रस्तुति रिपोर्ट"],["XLS","विस्तृत तालिकाएँ"],["CSV","खुला डेटा"]].map(x=><button key={x[0]} onClick={()=>notify(`${x[0]} रिपोर्ट डाउनलोड हुई`)}><span>{x[0]}</span>{x[1]} ↧</button>)}</section></main></div></div>
 }
 
 function SchemesHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
