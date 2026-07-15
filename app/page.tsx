@@ -39,6 +39,17 @@ const updates = [
   ["मंडी भाव", "गेहूँ ₹2,425 / क्विंटल — 1.8% वृद्धि", "कल", "mandi"],
 ];
 
+const serviceCatalogue = [
+  { icon:"◉", title:"जन्म प्रमाण पत्र", category:"प्रमाण पत्र", time:"7 दिन", fee:"₹20", department:"पंचायत सचिवालय", eligibility:"ग्राम पंचायत क्षेत्र में जन्म", docs:["अस्पताल जन्म पर्ची","माता-पिता पहचान पत्र","पता प्रमाण"] },
+  { icon:"⌂", title:"निवास प्रमाण पत्र", category:"प्रमाण पत्र", time:"5 दिन", fee:"₹15", department:"राजस्व विभाग", eligibility:"गाँव में 3 वर्ष से निवास", docs:["पहचान पत्र","राशन कार्ड","स्व-घोषणा पत्र"] },
+  { icon:"♡", title:"वृद्धावस्था पेंशन", category:"कल्याण", time:"21 दिन", fee:"निःशुल्क", department:"समाज कल्याण विभाग", eligibility:"60 वर्ष या अधिक आयु", docs:["आयु प्रमाण","आय प्रमाण पत्र","बैंक पासबुक"] },
+  { icon:"▤", title:"प्रधानमंत्री आवास योजना", category:"आवास", time:"30 दिन", fee:"निःशुल्क", department:"ग्राम विकास विभाग", eligibility:"पक्का मकान न रखने वाला परिवार", docs:["पहचान पत्र","परिवार रजिस्टर","बैंक विवरण"] },
+  { icon:"♨", title:"किसान पंजीकरण", category:"कृषि", time:"3 दिन", fee:"निःशुल्क", department:"कृषि विभाग", eligibility:"कृषि भूमि या बटाई प्रमाण", docs:["पहचान पत्र","खतौनी","बैंक पासबुक"] },
+  { icon:"▣", title:"छात्रवृत्ति आवेदन", category:"शिक्षा", time:"15 दिन", fee:"निःशुल्क", department:"शिक्षा विभाग", eligibility:"मान्यता प्राप्त विद्यालय का छात्र", docs:["छात्र पहचान","आय प्रमाण","अंकपत्र"] },
+  { icon:"💧", title:"नया जल कनेक्शन", category:"जल", time:"10 दिन", fee:"₹250", department:"जल निगम", eligibility:"ग्राम पंचायत का आवासीय भवन", docs:["निवास प्रमाण","भवन दस्तावेज","फोटो"] },
+  { icon:"₹", title:"व्यवसाय लाइसेंस", category:"व्यवसाय", time:"12 दिन", fee:"₹500", department:"पंचायत उद्योग प्रकोष्ठ", eligibility:"ग्राम सीमा में व्यावसायिक इकाई", docs:["पहचान पत्र","स्थान प्रमाण","व्यवसाय विवरण"] },
+];
+
 export default function Home() {
   const [language, setLanguage] = useState("हिंदी");
   const [highContrast, setHighContrast] = useState(false);
@@ -55,6 +66,11 @@ export default function Home() {
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState("नागरिक");
   const [authError, setAuthError] = useState("");
+  const [serviceHubOpen, setServiceHubOpen] = useState(false);
+  const [serviceMode, setServiceMode] = useState<"catalogue" | "tracking">("catalogue");
+  const [serviceSearch, setServiceSearch] = useState("");
+  const [selectedService, setSelectedService] = useState<(typeof serviceCatalogue)[number] | null>(null);
+  const [applicationStep, setApplicationStep] = useState(0);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -80,6 +96,8 @@ export default function Home() {
     if (otp !== "123456") { setAuthError("OTP सही नहीं है। डेमो के लिए 123456 दर्ज करें।"); return; }
     setAuthError(""); setAuthStep("success");
   }
+
+  const filteredServices = serviceCatalogue.filter((service) => service.title.includes(serviceSearch) || service.category.includes(serviceSearch));
 
   return (
     <main className={`${highContrast ? "contrast" : ""} ${largeText ? "largeText" : ""}`}>
@@ -140,7 +158,7 @@ export default function Home() {
 
       <section id="services" className="section alt">
         <div className="sectionHead centered"><div><span className="kicker">एक क्लिक में ग्राम सेवाएँ</span><h2>आज आप क्या करना चाहते हैं?</h2><p>सरकारी दफ्तरों की कतार नहीं — सेवाएँ अब आपके फोन पर</p></div></div>
-        <div className="serviceGrid">{services.map((s) => <button key={s[0]} className="serviceCard" onClick={() => notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
+        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
         <div className="helpline"><span>🎙</span><div><b>पढ़ने या टाइप करने में मदद चाहिए?</b><small>Gram Mitra AI से अपनी भाषा में बोलकर पूछें</small></div><button onClick={() => setAiOpen(true)}>अभी बोलें</button></div>
       </section>
 
@@ -160,6 +178,17 @@ export default function Home() {
       </section>
 
       <footer><div className="footerBrand"><div className="brandMark"><span>अ</span></div><div><strong>आत्मनिर्भर ग्राम</strong><p>हर ग्राम डिजिटल, समृद्ध और जवाबदेह।<br/>गाँव का विकास, गाँव के लोगों के साथ।</p></div></div><div><b>महत्वपूर्ण लिंक</b><a>ग्राम प्रोफ़ाइल</a><a>सरकारी योजनाएँ</a><a>पंचायत बजट</a><a>शिकायत स्थिति</a></div><div><b>सहायता</b><a>हेल्प सेंटर</a><a>वीडियो गाइड</a><a>सुगम्यता</a><a>गोपनीयता</a></div><div className="contact"><b>ग्राम सहायता</b><strong>1800-123-GRAM</strong><span>टोल-फ्री · सुबह 8 से रात 8</span><button onClick={()=>notify("व्हाट्सऐप सहायता खोली गई")}>☏ WhatsApp सहायता</button></div><small className="copyright">© 2026 आत्मनिर्भर ग्राम · डिजिटल ग्राम मिशन</small></footer>
+
+      {serviceHubOpen && <div className="serviceHubOverlay" role="dialog" aria-modal="true" aria-label="डिजिटल सेवा केंद्र"><div className="serviceHub">
+        <aside className="serviceSidebar"><button className="hubClose" onClick={()=>{setServiceHubOpen(false);setSelectedService(null);setApplicationStep(0)}} aria-label="बंद करें">×</button><div className="hubBrand"><span>▣</span><div><b>डिजिटल सेवा केंद्र</b><small>देवपुर ग्राम पंचायत</small></div></div><button className={serviceMode==="catalogue"?"active":""} onClick={()=>{setServiceMode("catalogue");setSelectedService(null)}}>▦ सभी सेवाएँ <span>16</span></button><button className={serviceMode==="tracking"?"active":""} onClick={()=>{setServiceMode("tracking");setSelectedService(null)}}>◫ मेरे आवेदन <span>3</span></button><div className="sidebarHelp"><b>सहायता चाहिए?</b><p>नज़दीकी कॉमन सर्विस सेंटर आपका आवेदन पूरा कर सकता है।</p><button onClick={()=>notify("सहायता अनुरोध भेजा गया")}>सहायता माँगें</button></div></aside>
+        <div className="serviceWorkspace">
+          {!selectedService && serviceMode==="catalogue" && <><div className="workspaceHead"><div><span className="kicker">नागरिक सेवा सूची</span><h2>आपको किस सेवा की आवश्यकता है?</h2><p>पात्रता, दस्तावेज और शुल्क की जानकारी एक ही स्थान पर।</p></div><div className="serviceSearch"><span>⌕</span><input value={serviceSearch} onChange={(e)=>setServiceSearch(e.target.value)} placeholder="सेवा खोजें…" /></div></div><div className="catalogueGrid">{filteredServices.map(s=><button key={s.title} onClick={()=>setSelectedService(s)}><span className="catalogueIcon">{s.icon}</span><div><h3>{s.title}</h3><small>{s.department}</small><p><em>◷ {s.time}</em><em>{s.fee}</em></p></div><i>→</i></button>)}</div>{filteredServices.length===0&&<div className="emptyState"><span>⌕</span><h3>कोई सेवा नहीं मिली</h3><p>दूसरा नाम खोजकर प्रयास करें।</p></div>}</>}
+          {!selectedService && serviceMode==="tracking" && <><div className="workspaceHead"><div><span className="kicker">आवेदन ट्रैकिंग</span><h2>मेरे आवेदन</h2><p>वर्तमान स्थिति और अगला कदम देखें।</p></div><button className="newApplication" onClick={()=>setServiceMode("catalogue")}>＋ नया आवेदन</button></div><div className="applicationSummary"><div><strong>3</strong><span>कुल आवेदन</span></div><div><strong>1</strong><span>प्रक्रिया में</span></div><div><strong>1</strong><span>स्वीकृत</span></div><div><strong>1</strong><span>दस्तावेज अपेक्षित</span></div></div><div className="applicationList">{[["AGR-2026-1842","किसान पंजीकरण","प्रक्रिया में","18 जुलाई","progress"],["RES-2026-1064","निवास प्रमाण पत्र","स्वीकृत","12 जुलाई","approved"],["SCH-2026-0921","छात्रवृत्ति आवेदन","दस्तावेज अपेक्षित","22 जुलाई","pending"]].map(a=><article key={a[0]}><div className={`applicationStatus ${a[4]}`}>{a[4]==="approved"?"✓":a[4]==="pending"?"!":"◷"}</div><div><small>{a[0]}</small><h3>{a[1]}</h3><p>अपेक्षित अपडेट: {a[3]}</p></div><span className={a[4]}>{a[2]}</span><button onClick={()=>notify(`${a[0]} की समयरेखा खोली गई`)}>विवरण →</button></article>)}</div></>}
+          {selectedService && applicationStep===0 && <div className="serviceDetail"><button className="authBack" onClick={()=>setSelectedService(null)}>← सभी सेवाएँ</button><div className="detailTitle"><span>{selectedService.icon}</span><div><small>{selectedService.category}</small><h2>{selectedService.title}</h2><p>{selectedService.department}</p></div></div><div className="detailFacts"><div><small>प्रसंस्करण समय</small><b>{selectedService.time}</b></div><div><small>आवेदन शुल्क</small><b>{selectedService.fee}</b></div><div><small>सेवा माध्यम</small><b>ऑनलाइन / CSC</b></div></div><section><h3>पात्रता</h3><p>✓ {selectedService.eligibility}</p></section><section><h3>आवश्यक दस्तावेज</h3><div className="documentList">{selectedService.docs.map((d,i)=><span key={d}><i>{i+1}</i>{d}<em>आवश्यक</em></span>)}</div></section><div className="detailNotice">ⓘ आवेदन से पहले दस्तावेजों की स्पष्ट फोटो तैयार रखें। अधूरा आवेदन बाद में पूरा किया जा सकता है।</div><button className="startApplication" onClick={()=>setApplicationStep(1)}>आवेदन शुरू करें <span>→</span></button></div>}
+          {selectedService && applicationStep===1 && <div className="applicationForm"><button className="authBack" onClick={()=>setApplicationStep(0)}>← सेवा विवरण</button><div className="formProgress"><span className="done">1<small>जानकारी</small></span><i/><span>2<small>दस्तावेज</small></span><i/><span>3<small>समीक्षा</small></span></div><h2>{selectedService.title} आवेदन</h2><p>प्रोफ़ाइल से मिली जानकारी जाँचें और शेष विवरण भरें।</p><div className="profileFilled">✓ नागरिक प्रोफ़ाइल से जानकारी सुरक्षित रूप से भरी गई</div><div className="formGrid"><label>आवेदक का नाम<input defaultValue="सीमा देवी" /></label><label>मोबाइल नंबर<input defaultValue="98765 43210" /></label><label>ग्राम<select defaultValue="देवपुर"><option>देवपुर</option></select></label><label>वार्ड<select defaultValue="वार्ड 4"><option>वार्ड 4</option></select></label><label className="full">आवेदन का उद्देश्य<textarea placeholder="संक्षेप में कारण बताएँ…" /></label></div><label className="consentCheck"><input type="checkbox" defaultChecked/> दी गई जानकारी सही है और विभागीय सत्यापन के लिए मेरी सहमति है।</label><div className="formActions"><button onClick={()=>notify("ड्राफ्ट सहेजा गया")}>ड्राफ्ट सहेजें</button><button onClick={()=>setApplicationStep(2)}>आगे बढ़ें →</button></div></div>}
+          {selectedService && applicationStep===2 && <div className="submissionSuccess"><div className="successCheck">✓</div><span className="kicker">ड्राफ्ट तैयार</span><h2>पहला चरण पूरा हुआ</h2><p>आपकी जानकारी सुरक्षित है। अगले चरण में आवश्यक दस्तावेज अपलोड किए जाएँगे।</p><div className="applicationNumber"><small>ड्राफ्ट संख्या</small><b>AG-2026-2048</b></div><button className="startApplication" onClick={()=>{setApplicationStep(0);setSelectedService(null);setServiceMode("tracking");notify("आवेदन सूची में जोड़ा गया")}}>मेरे आवेदन देखें →</button></div>}
+        </div>
+      </div></div>}
 
       <div className="accessibility"><button aria-label="बड़ा अक्षर" className={largeText?"selected":""} onClick={()=>setLargeText(!largeText)}>A+</button><button aria-label="हाई कॉन्ट्रास्ट" className={highContrast?"selected":""} onClick={()=>setHighContrast(!highContrast)}>◐</button><button aria-label="आवाज़ मार्गदर्शन" onClick={()=>notify("आवाज़ मार्गदर्शन चालू है")}>🔊</button></div>
       <button className="aiFab" onClick={()=>setAiOpen(!aiOpen)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
