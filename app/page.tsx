@@ -81,6 +81,8 @@ export default function Home() {
   const [agricultureOpen, setAgricultureOpen] = useState(false);
   const [farmTab, setFarmTab] = useState("डैशबोर्ड");
   const [selectedEquipment, setSelectedEquipment] = useState("");
+  const [jobsOpen, setJobsOpen] = useState(false);
+  const [jobFilter, setJobFilter] = useState("सभी अवसर");
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -168,7 +170,7 @@ export default function Home() {
 
       <section id="services" className="section alt">
         <div className="sectionHead centered"><div><span className="kicker">एक क्लिक में ग्राम सेवाएँ</span><h2>आज आप क्या करना चाहते हैं?</h2><p>सरकारी दफ्तरों की कतार नहीं — सेवाएँ अब आपके फोन पर</p></div></div>
-        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
+        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 1 ? setJobsOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
         <div className="helpline"><span>🎙</span><div><b>पढ़ने या टाइप करने में मदद चाहिए?</b><small>Gram Mitra AI से अपनी भाषा में बोलकर पूछें</small></div><button onClick={() => setAiOpen(true)}>अभी बोलें</button></div>
       </section>
 
@@ -227,7 +229,13 @@ export default function Home() {
       <button className="aiFab" onClick={()=>setAiOpen(!aiOpen)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
       {aiOpen && <aside className="aiChat"><div className="chatHead"><span>✦</span><div><b>Gram Mitra AI</b><small>● आपकी भाषा में मदद के लिए तैयार</small></div><button onClick={()=>setAiOpen(false)}>×</button></div><div className="chatBody"><p className="bot">नमस्ते! मैं आपकी योजना, खेती, नौकरी, स्वास्थ्य और शिकायत से जुड़ी मदद कर सकता हूँ।</p><b>आप क्या जानना चाहते हैं?</b><div className="suggestions"><button onClick={()=>notify("योजना पात्रता जाँच शुरू")}>मेरे लिए कौन सी योजना है?</button><button onClick={()=>notify("आज का मंडी भाव खोला")}>आज का मंडी भाव</button><button onClick={()=>notify("शिकायत स्थिति खोजी जा रही है")}>शिकायत की स्थिति</button></div></div><div className="chatInput"><button aria-label="आवाज़ से बोलें">🎙</button><input placeholder="अपना सवाल लिखें…"/><button onClick={()=>notify("संदेश भेजा गया")}>➤</button></div></aside>}
       <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><a href="#village"><span>◎</span>गाँव</a><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>notify("प्रोफ़ाइल खोली गई")}><span>●</span>प्रोफ़ाइल</button></nav>
+      {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function JobsHub({filter,setFilter,close,notify}:{filter:string;setFilter:(value:string)=>void;close:()=>void;notify:(message:string)=>void}){
+  const jobs=[["सौर तकनीशियन","सूर्योदय ऊर्जा समिति","₹15,000–18,000 / माह","92%","☀"],["डेटा एंट्री सहायक","डिजिटल सेवा केंद्र","₹12,500 / माह","88%","⌨"],["मनरेगा पर्यवेक्षक","ग्राम पंचायत देवपुर","₹420 / दिन","84%","▤"],["सिलाई प्रशिक्षक","सखी स्वयं सहायता समूह","₹9,000 / माह","81%","✂"]];
+  return <div className="jobsOverlay" role="dialog" aria-modal="true"><div className="jobsHub"><button className="authClose" onClick={close}>×</button><header><div className="jobLogo">⚒</div><div><b>ग्राम रोज़गार एवं कौशल केंद्र</b><small>स्थानीय काम · बेहतर कौशल · सुरक्षित भविष्य</small></div><button>मेरी प्रोफ़ाइल · 78%</button></header><section className="jobHero"><div><span className="kicker">आपके लिए चुने गए अवसर</span><h2>घर के पास काम, कौशल के अनुसार</h2><p>आपकी प्रोफ़ाइल से मेल खाते 24 अवसर उपलब्ध हैं।</p></div><div className="matchScore"><span>86%</span><small>प्रोफ़ाइल मिलान</small></div></section><div className="jobFilters">{["सभी अवसर","स्थानीय नौकरी","दैनिक मज़दूरी","सरकारी कार्य","महिला केंद्रित","रिमोट कार्य"].map(f=><button className={filter===f?"active":""} onClick={()=>setFilter(f)} key={f}>{f}</button>)}</div><main><section className="jobList"><div className="jobSearch">⌕ <input placeholder="पद, कौशल या संस्था खोजें…"/><select><option>5 किमी के भीतर</option></select></div>{jobs.map(j=><article key={j[0]}><span>{j[4]}</span><div><h3>{j[0]}</h3><p>{j[1]} · देवपुर</p><strong>{j[2]}</strong></div><aside><b>{j[3]}<small>मिलान</small></b><button onClick={()=>notify(`${j[0]} के लिए आवेदन भेजा गया`)}>आवेदन करें</button></aside></article>)}</section><aside className="skillSidebar"><div className="skillProfile"><div className="skillRing"><span>78%</span></div><h3>आपकी कौशल प्रोफ़ाइल</h3><p>2 विवरण जोड़कर बेहतर मिलान पाएँ।</p><div className="skillTags"><span>कंप्यूटर</span><span>हिंदी टाइपिंग</span><span>बेसिक इलेक्ट्रिकल</span></div><button>प्रोफ़ाइल पूरी करें →</button></div><div className="trainingCard"><span>✦ AI सुझाव</span><h3>सौर तकनीशियन प्रशिक्षण</h3><p>15-दिन का निःशुल्क पाठ्यक्रम पूरा करने पर 92% नौकरी मिलान।</p><button onClick={()=>notify("प्रशिक्षण में नामांकन हुआ")}>नामांकन करें</button></div></aside></main></div></div>
 }
