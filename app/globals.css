@@ -52,3 +52,10 @@
 .villagePhotoScene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2b1e14 20%,transparent 60%,#0b2b1e20);z-index:-1;pointer-events:none}
 .photoVerified{position:absolute;top:16px;right:16px;background:#ffffffdc;color:#245c42;padding:7px 10px;border-radius:999px;font-size:7px;font-weight:800;box-shadow:0 5px 18px #0b281c22}
 @media(max-width:700px){.villagePhotoScene>img{object-position:64% center}.photoVerified{top:10px;right:10px}}
+
+/* Accessible keyboard and motion behavior */
+body.dialogOpen{overflow:hidden}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #f3a62f!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}
+button:disabled{cursor:not-allowed;opacity:.58}
+.skip:focus{position:fixed;left:16px;top:16px;width:auto;height:auto;padding:10px 16px;clip:auto;z-index:1000;background:#fff;color:#123f2d;border-radius:8px;font-weight:800}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

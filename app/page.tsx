@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const metrics = [
   ["12,480", "कुल जनसंख्या", "+2.4%", "👥"],
@@ -154,6 +154,32 @@ export default function Home() {
   }
 
   const filteredServices = serviceCatalogue.filter((service) => service.title.includes(serviceSearch) || service.category.includes(serviceSearch));
+
+  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen].some(Boolean);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.classList.add("dialogOpen");
+    const dialog = Array.from(document.querySelectorAll<HTMLElement>('[class$="Overlay"]')).findLast(el => el.offsetParent !== null);
+    if (!dialog) return;
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    if (!dialog.hasAttribute("aria-label") && !dialog.hasAttribute("aria-labelledby")) dialog.setAttribute("aria-label", "ग्राम सेवा संवाद");
+    dialog.querySelectorAll<HTMLElement>(".authClose,.hubClose").forEach(button => button.setAttribute("aria-label", "संवाद बंद करें"));
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+    window.setTimeout(() => focusable()[0]?.focus(), 0);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { (dialog.querySelector<HTMLElement>(".authClose,.hubClose") ?? null)?.click(); return; }
+      if (event.key !== "Tab") return;
+      const items = focusable(); if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); document.body.classList.remove("dialogOpen"); previousFocus?.focus(); };
+  }, [modalOpen]);
 
   return (
     <main className={`${highContrast ? "contrast" : ""} ${largeText ? "largeText" : ""}`}>
@@ -316,7 +342,7 @@ export default function Home() {
       {helpOpen && <HelpHub close={()=>setHelpOpen(false)} notify={notify}/>} 
       {foodOpen && <FoodHub close={()=>setFoodOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
-      {toast && <div className="toast">✓ {toast}</div>}
+      {toast && <div className="toast" role="status" aria-live="polite">✓ {toast}</div>}
     </main>
   );
 }
