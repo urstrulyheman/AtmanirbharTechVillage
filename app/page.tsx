@@ -102,6 +102,7 @@ export default function Home() {
   const [profileTab, setProfileTab] = useState("अवलोकन");
   const [sabhaOpen, setSabhaOpen] = useState(false);
   const [shgOpen, setShgOpen] = useState(false);
+  const [enterpriseOpen, setEnterpriseOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -195,7 +196,7 @@ export default function Home() {
 
       <section id="agriculture" className="section pillarsSection">
         <div className="sectionHead"><div><span className="kicker">समग्र ग्राम विकास</span><h2>आत्मनिर्भरता के 12 स्तंभ</h2><p>हर क्षेत्र की प्रगति, एक स्पष्ट नज़र में</p></div><button className="outline" onClick={() => notify("सभी विकास संकेतक खोले गए")}>सभी संकेतक देखें →</button></div>
-        <div className="pillarGrid">{pillars.map((p) => {const actionable=["शिक्षा","जल सुरक्षा","स्वच्छ ऊर्जा","स्वच्छता","सुशासन","सामाजिक कल्याण","महिला सशक्तिकरण"].includes(p[0]);return <article key={p[0]} className={actionable?"pillarAction":""} onClick={()=>p[0]==="शिक्षा"?setEducationOpen(true):p[0]==="जल सुरक्षा"?setWaterOpen(true):p[0]==="स्वच्छ ऊर्जा"?setEnergyOpen(true):p[0]==="स्वच्छता"?setCleanOpen(true):p[0]==="सुशासन"?setDistrictOpen(true):p[0]==="सामाजिक कल्याण"?setSabhaOpen(true):p[0]==="महिला सशक्तिकरण"&&setShgOpen(true)}><div className="pillarTop"><span>{p[2]}</span><strong>{p[1]}<small>/100</small></strong></div><h3>{p[0]}</h3><div className="progress"><i style={{width:`${p[1]}%`}}/></div><small>{actionable?"डैशबोर्ड खोलें →":Number(p[1]) >= 85 ? "उत्कृष्ट प्रगति" : Number(p[1]) >= 75 ? "अच्छी प्रगति" : "ध्यान आवश्यक"}</small></article>})}</div>
+        <div className="pillarGrid">{pillars.map((p) => {const actionable=["शिक्षा","जल सुरक्षा","स्वच्छ ऊर्जा","स्वच्छता","सुशासन","सामाजिक कल्याण","महिला सशक्तिकरण","स्थानीय उद्योग"].includes(p[0]);return <article key={p[0]} className={actionable?"pillarAction":""} onClick={()=>p[0]==="शिक्षा"?setEducationOpen(true):p[0]==="जल सुरक्षा"?setWaterOpen(true):p[0]==="स्वच्छ ऊर्जा"?setEnergyOpen(true):p[0]==="स्वच्छता"?setCleanOpen(true):p[0]==="सुशासन"?setDistrictOpen(true):p[0]==="सामाजिक कल्याण"?setSabhaOpen(true):p[0]==="महिला सशक्तिकरण"?setShgOpen(true):p[0]==="स्थानीय उद्योग"&&setEnterpriseOpen(true)}><div className="pillarTop"><span>{p[2]}</span><strong>{p[1]}<small>/100</small></strong></div><h3>{p[0]}</h3><div className="progress"><i style={{width:`${p[1]}%`}}/></div><small>{actionable?"डैशबोर्ड खोलें →":Number(p[1]) >= 85 ? "उत्कृष्ट प्रगति" : Number(p[1]) >= 75 ? "अच्छी प्रगति" : "ध्यान आवश्यक"}</small></article>})}</div>
       </section>
 
       <section className="mapSection" id="governance">
@@ -259,10 +260,15 @@ export default function Home() {
       {profileOpen && <ProfileHub tab={profileTab} setTab={setProfileTab} close={()=>setProfileOpen(false)} notify={notify}/>} 
       {sabhaOpen && <GramSabhaHub close={()=>setSabhaOpen(false)} notify={notify}/>} 
       {shgOpen && <ShgHub close={()=>setShgOpen(false)} notify={notify}/>} 
+      {enterpriseOpen && <EnterpriseHub close={()=>setEnterpriseOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function EnterpriseHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ return <div className="enterpriseOverlay"><div className="enterpriseHub"><button className="authClose" onClick={close}>×</button><header><span>⚒</span><div><b>ग्राम उद्यम एवं व्यवसाय केंद्र</b><small>देवपुर लोकल एंटरप्राइज नेटवर्क</small></div><button onClick={()=>notify("नया उद्यम पंजीकरण शुरू हुआ")}>＋ उद्यम पंजीकृत करें</button></header><main><section className="enterpriseHero"><div><span className="kicker">देवपुर स्थानीय व्यवसाय</span><h2>स्थानीय विचार से बढ़ता व्यवसाय</h2><p>दुकान, बिक्री, भुगतान, ऋण, कौशल और स्थानीय भर्ती—एक ही स्थान पर।</p><button onClick={()=>notify("डिजिटल स्टोरफ्रंट संपादन खुला")}>मेरा स्टोरफ्रंट देखें</button></div><strong>68<small>/100<br/>उद्यम स्कोर</small></strong></section><div className="enterpriseKpis">{[["मासिक बिक्री","₹2.48L","↑18%"],["नए ऑर्डर","42","8 आज"],["भुगतान लंबित","₹18,600","5 ऑर्डर"],["उत्पाद","18","15 सक्रिय"],["स्थानीय रोजगार","12","3 रिक्तियाँ"],["ग्राहक रेटिंग","4.8","286 समीक्षा"]].map(k=><article key={k[0]}><small>{k[0]}</small><b>{k[1]}</b><span>{k[2]}</span></article>)}</div><div className="enterpriseGrid"><section><div className="entTitle"><b>बिक्री एवं ऑर्डर</b><button>सभी ऑर्डर →</button></div>{[["#MV-2841","आम अचार · 24 इकाई","₹4,320","पैकिंग"],["#MV-2838","सरसों शहद · 12 इकाई","₹3,840","भेजा गया"],["#MV-2834","उपहार पैक · 8 इकाई","₹5,600","नया"]].map(o=><article className="entOrder" key={o[0]}><span>◈</span><div><b>{o[1]}</b><small>{o[0]}</small></div><strong>{o[2]}</strong><em>{o[3]}</em></article>)}</section><section><div className="entTitle"><b>भुगतान स्थिति</b></div><div className="payRing"><b>92%</b><small>प्राप्त</small></div><p>UPI ₹1.48L · बैंक ₹62K · नकद ₹19K</p><button onClick={()=>notify("भुगतान विवरण खोला गया")}>लेनदेन देखें</button></section></div><div className="enterpriseGrid lower"><section><div className="entTitle"><b>ऋण एवं सब्सिडी अवसर</b><button>सभी योजनाएँ</button></div>{[["PMEGP व्यवसाय विस्तार","₹10 लाख तक","35% सब्सिडी"],["मुद्रा किशोर ऋण","₹5 लाख तक","दस्तावेज़ तैयार"]].map(x=><article className="loanRow" key={x[0]}><span>₹</span><div><b>{x[0]}</b><small>{x[1]} · {x[2]}</small></div><button onClick={()=>notify(`${x[0]} आवेदन शुरू हुआ`)}>आवेदन करें</button></article>)}</section><section><div className="entTitle"><b>स्थानीय भर्ती</b><button onClick={()=>notify("नई नौकरी पोस्ट करने का फॉर्म खुला")}>＋ पद जोड़ें</button></div>{[["पैकिंग सहायक","2 पद","₹9,000/माह"],["डिजिटल बिक्री सहायक","1 पद","₹12,500/माह"]].map(x=><article className="hireRow" key={x[0]}><div><b>{x[0]}</b><small>{x[1]} · {x[2]}</small></div><button>उम्मीदवार देखें</button></article>)}</section></div><section className="enterpriseActions">{[["▣","उत्पाद प्रबंधित करें","फोटो, मूल्य और स्टॉक"],["★","व्यवसाय प्रशिक्षण","डिजिटल मार्केटिंग"],["●","व्यवसाय क्लस्टर","42 स्थानीय उद्यम"],["↧","मासिक रिपोर्ट","PDF / Excel"]].map(x=><button key={x[1]} onClick={()=>notify(`${x[1]} खोला गया`)}><span>{x[0]}</span><div><b>{x[1]}</b><small>{x[2]}</small></div></button>)}</section></main></div></div>
 }
 
 function ShgHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
