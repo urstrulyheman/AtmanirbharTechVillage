@@ -209,11 +209,9 @@ export default function Home() {
           <div className="heroButtons"><button className="primary" onClick={() => document.getElementById("village")?.scrollIntoView({behavior:"smooth"})}>अपने गाँव को जानें <span>→</span></button><button className="secondary" onClick={() => openAuth("register")}>नागरिक बनें</button></div>
           <div className="trust"><span>✓ सुरक्षित और गोपनीय</span><span>✓ 12 भाषाओं में</span><span>✓ ऑफलाइन भी उपलब्ध</span></div>
         </div>
-        <div className="villageScene" aria-label="आधुनिक आत्मनिर्भर गाँव का दृश्य">
-          <div className="sun">☀</div><div className="cloud c1">☁</div><div className="cloud c2">☁</div>
-          <div className="hill h1"/><div className="hill h2"/><div className="fields"><i/><i/><i/><i/></div>
-          <div className="building school"><b>विद्यालय</b><span>▦</span></div><div className="building health"><b>स्वास्थ्य केंद्र</b><span>+</span></div><div className="building panchayat"><b>ई-पंचायत</b><span>⌂</span></div>
-          <div className="solar s1">▦ ▦</div><div className="solar s2">▦ ▦</div><div className="tree t1">♣</div><div className="tree t2">♣</div><div className="tree t3">♣</div>
+        <div className="villageScene villagePhotoScene">
+          <img src="/images/village-hero.png" alt="हरे खेतों, सौर छतों और डिजिटल सेवाओं वाला आधुनिक देवपुर गाँव" />
+          <div className="photoVerified">✓ देवपुर ग्राम दृश्य</div>
           <div className="sceneCard"><span>ग्राम विकास स्कोर</span><strong>82<small>/100</small></strong><div><i style={{width:"82%"}}/></div><em>↑ 6 अंक इस वर्ष</em></div>
         </div>
       </section>
