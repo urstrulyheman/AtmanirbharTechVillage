@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import ScreenLab from "./screen-lab";
 
 const metrics = [
   ["12,480", "कुल जनसंख्या", "+2.4%", "👥"],
@@ -122,6 +123,7 @@ export default function Home() {
   const [foodOpen, setFoodOpen] = useState(false);
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
   const [flowAtlasOpen, setFlowAtlasOpen] = useState(false);
+  const [screenLabOpen, setScreenLabOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -156,7 +158,7 @@ export default function Home() {
 
   const filteredServices = serviceCatalogue.filter((service) => service.title.includes(serviceSearch) || service.category.includes(serviceSearch));
 
-  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen,flowAtlasOpen].some(Boolean);
+  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen,flowAtlasOpen,screenLabOpen].some(Boolean);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -197,6 +199,7 @@ export default function Home() {
         <div className="headerActions">
           <button className="appLauncherBtn" aria-label="सभी ग्राम ऐप" onClick={()=>setLauncherOpen(true)}><span>▦</span> सभी ऐप</button>
           <button className="iconBtn" aria-label="सभी ऐप फीचर और फ्लो एटलस" onClick={()=>setFlowAtlasOpen(true)}>⌘</button>
+          <button className="iconBtn" aria-label="45 स्क्रीन कवरेज प्रयोगशाला" onClick={()=>setScreenLabOpen(true)}>45</button>
           <button className="iconBtn" aria-label="सहायता और CSC केंद्र" onClick={()=>setHelpOpen(true)}>?</button>
           <button className="iconBtn" aria-label="पशुधन डेयरी और पशु चिकित्सा" onClick={()=>setLivestockOpen(true)}>♉</button>
           <button className="iconBtn" aria-label="भूमि और संपत्ति अभिलेख" onClick={()=>setLandOpen(true)}>▧</button>
@@ -312,7 +315,7 @@ export default function Home() {
       <div className="accessibility"><button aria-label="बड़ा अक्षर" className={largeText?"selected":""} onClick={()=>setLargeText(!largeText)}>A+</button><button aria-label="हाई कॉन्ट्रास्ट" className={highContrast?"selected":""} onClick={()=>setHighContrast(!highContrast)}>◐</button><button aria-label="आवाज़ मार्गदर्शन" onClick={()=>notify("आवाज़ मार्गदर्शन चालू है")}>🔊</button></div>
       <button className="aiFab" onClick={()=>setAiCentreOpen(true)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
       {aiOpen && <aside className="aiChat"><div className="chatHead"><span>✦</span><div><b>Gram Mitra AI</b><small>● आपकी भाषा में मदद के लिए तैयार</small></div><button onClick={()=>setAiOpen(false)}>×</button></div><div className="chatBody"><p className="bot">नमस्ते! मैं आपकी योजना, खेती, नौकरी, स्वास्थ्य और शिकायत से जुड़ी मदद कर सकता हूँ।</p><b>आप क्या जानना चाहते हैं?</b><div className="suggestions"><button onClick={()=>notify("योजना पात्रता जाँच शुरू")}>मेरे लिए कौन सी योजना है?</button><button onClick={()=>notify("आज का मंडी भाव खोला")}>आज का मंडी भाव</button><button onClick={()=>notify("शिकायत स्थिति खोजी जा रही है")}>शिकायत की स्थिति</button></div></div><div className="chatInput"><button aria-label="आवाज़ से बोलें">🎙</button><input placeholder="अपना सवाल लिखें…"/><button onClick={()=>notify("संदेश भेजा गया")}>➤</button></div></aside>}
-      <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><a href="#village"><span>◎</span>गाँव</a><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>setProfileOpen(true)}><span>●</span>प्रोफ़ाइल</button></nav>
+      <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><button aria-label="45 स्क्रीन कवरेज प्रयोगशाला" onClick={()=>setScreenLabOpen(true)}><span>45</span>स्क्रीन</button><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>setProfileOpen(true)}><span>●</span>प्रोफ़ाइल</button></nav>
       {marketOpen && <MarketHub category={marketCategory} setCategory={setMarketCategory} cart={cartCount} add={()=>{setCartCount(cartCount+1);notify("उत्पाद कार्ट में जोड़ा गया")}} close={()=>setMarketOpen(false)}/>} 
       {healthOpen && <HealthHub tab={healthTab} setTab={setHealthTab} close={()=>setHealthOpen(false)} notify={notify}/>} 
       {educationOpen && <EducationHub group={learnerGroup} setGroup={setLearnerGroup} close={()=>setEducationOpen(false)} notify={notify}/>} 
@@ -329,6 +332,7 @@ export default function Home() {
       {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
       {flowAtlasOpen && <FlowAtlas close={()=>setFlowAtlasOpen(false)}/>} 
+      {screenLabOpen && <ScreenLab close={()=>setScreenLabOpen(false)}/>} 
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
       {schemesOpen && <SchemesHub close={()=>setSchemesOpen(false)} notify={notify}/>} 
