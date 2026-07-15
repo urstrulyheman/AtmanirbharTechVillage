@@ -104,6 +104,7 @@ export default function Home() {
   const [shgOpen, setShgOpen] = useState(false);
   const [enterpriseOpen, setEnterpriseOpen] = useState(false);
   const [digitalOpen, setDigitalOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -145,6 +146,7 @@ export default function Home() {
           <a className="active" href="#home">होम</a><a href="#village">ग्राम डैशबोर्ड</a><a href="#services">सेवाएँ</a><a href="#agriculture">कृषि</a><a href="#jobs">रोज़गार</a><a href="#market">बाज़ार</a><a href="#governance">सुशासन</a>
         </nav>
         <div className="headerActions">
+          <button className="iconBtn noticeIcon" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
           <button className="iconBtn" aria-label="ऑफलाइन और डिजिटल पहुँच" onClick={()=>setDigitalOpen(true)}>⌁</button>
           <button className="iconBtn" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
           <select aria-label="भाषा चुनें" value={language} onChange={(e) => {setLanguage(e.target.value); notify(`${e.target.value} भाषा चुनी गई`);}}><option>हिंदी</option><option>English</option><option>বাংলা</option><option>मराठी</option><option>ਪੰਜਾਬੀ</option></select>
@@ -264,10 +266,16 @@ export default function Home() {
       {shgOpen && <ShgHub close={()=>setShgOpen(false)} notify={notify}/>} 
       {enterpriseOpen && <EnterpriseHub close={()=>setEnterpriseOpen(false)} notify={notify}/>} 
       {digitalOpen && <DigitalHub close={()=>setDigitalOpen(false)} notify={notify}/>} 
+      {notificationsOpen && <NotificationHub close={()=>setNotificationsOpen(false)} notify={notify}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function NotificationHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
+ const items=[["⚠","मध्यम वर्षा की चेतावनी","अगले 48 घंटों में मध्यम वर्षा संभव","अभी","urgent"],["▣","आय प्रमाणपत्र आवेदन अपडेट","आपका आवेदन सत्यापन अधिकारी को सौंपा गया","18 मिनट","service"],["₹","PM किसान किस्त जमा हुई","₹2,000 आपके खाते में जमा किए गए","1 घंटा","payment"],["⚒","नई स्थानीय नौकरी मिली","सौर तकनीशियन पद से आपका 92% मिलान","आज","job"],["+","नेत्र जाँच शिविर अनुस्मारक","20 जुलाई · पंचायत भवन · सुबह 9 बजे","आज","health"],["⚖","ग्राम सभा बैठक","18 जुलाई · मानसून तैयारी और विकास एजेंडा","कल","sabha"],["◈","बाज़ार ऑर्डर भेजा गया","ऑर्डर #MV-2838 ग्राहक को भेजा गया","कल","market"]];
+ return <div className="notificationOverlay"><aside className="notificationHub"><header><div><b>सूचना एवं अलर्ट केंद्र</b><small>7 नई सूचनाएँ</small></div><button onClick={close}>×</button></header><nav>{["सभी","महत्वपूर्ण","सेवाएँ","भुगतान","समुदाय"].map((x,i)=><button className={i===0?"active":""} key={x}>{x}</button>)}</nav><div className="notificationActions"><button onClick={()=>notify("सभी सूचनाएँ पढ़ी गईं")}>✓ सभी पढ़ी हुई करें</button><button onClick={()=>notify("सूचना प्राथमिकताएँ खोली गईं")}>⚙ प्राथमिकताएँ</button></div><main>{items.map((x,i)=><article className={i<3?"unread":""} key={x[1]}><span className={x[4]}>{x[0]}</span><div><b>{x[1]}</b><p>{x[2]}</p><small>{x[3]}</small></div>{i<3&&<i/>}<button onClick={()=>notify(`${x[1]} खोला गया`)}>›</button></article>)}</main><footer><div><b>सूचना पाने का तरीका</b><small>ऐप, SMS और आवाज़ कॉल</small></div><button onClick={()=>notify("सूचना चैनल सेटिंग खोली गई")}>प्रबंधित करें</button></footer></aside></div>
 }
 
 function DigitalHub({close,notify}:{close:()=>void;notify:(message:string)=>void}){
