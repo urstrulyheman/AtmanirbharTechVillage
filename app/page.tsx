@@ -83,6 +83,9 @@ export default function Home() {
   const [selectedEquipment, setSelectedEquipment] = useState("");
   const [jobsOpen, setJobsOpen] = useState(false);
   const [jobFilter, setJobFilter] = useState("सभी अवसर");
+  const [marketOpen, setMarketOpen] = useState(false);
+  const [marketCategory, setMarketCategory] = useState("सभी उत्पाद");
+  const [cartCount, setCartCount] = useState(0);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -170,7 +173,7 @@ export default function Home() {
 
       <section id="services" className="section alt">
         <div className="sectionHead centered"><div><span className="kicker">एक क्लिक में ग्राम सेवाएँ</span><h2>आज आप क्या करना चाहते हैं?</h2><p>सरकारी दफ्तरों की कतार नहीं — सेवाएँ अब आपके फोन पर</p></div></div>
-        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 1 ? setJobsOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
+        <div className="serviceGrid">{services.map((s, index) => <button key={s[0]} className="serviceCard" onClick={() => index === 0 ? setServiceHubOpen(true) : index === 1 ? setJobsOpen(true) : index === 3 ? setMarketOpen(true) : index === 4 ? setAgricultureOpen(true) : index === 5 ? setGrievanceOpen(true) : index === 6 ? setPanchayatOpen(true) : notify(`${s[0]} सेवा खोली गई`)}><span className={`serviceIcon ${s[4]}`}>{s[3]}</span><div><h3>{s[0]}</h3><p>{s[1]}</p><small>{s[2]}</small></div><i>→</i></button>)}</div>
         <div className="helpline"><span>🎙</span><div><b>पढ़ने या टाइप करने में मदद चाहिए?</b><small>Gram Mitra AI से अपनी भाषा में बोलकर पूछें</small></div><button onClick={() => setAiOpen(true)}>अभी बोलें</button></div>
       </section>
 
@@ -229,10 +232,16 @@ export default function Home() {
       <button className="aiFab" onClick={()=>setAiOpen(!aiOpen)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
       {aiOpen && <aside className="aiChat"><div className="chatHead"><span>✦</span><div><b>Gram Mitra AI</b><small>● आपकी भाषा में मदद के लिए तैयार</small></div><button onClick={()=>setAiOpen(false)}>×</button></div><div className="chatBody"><p className="bot">नमस्ते! मैं आपकी योजना, खेती, नौकरी, स्वास्थ्य और शिकायत से जुड़ी मदद कर सकता हूँ।</p><b>आप क्या जानना चाहते हैं?</b><div className="suggestions"><button onClick={()=>notify("योजना पात्रता जाँच शुरू")}>मेरे लिए कौन सी योजना है?</button><button onClick={()=>notify("आज का मंडी भाव खोला")}>आज का मंडी भाव</button><button onClick={()=>notify("शिकायत स्थिति खोजी जा रही है")}>शिकायत की स्थिति</button></div></div><div className="chatInput"><button aria-label="आवाज़ से बोलें">🎙</button><input placeholder="अपना सवाल लिखें…"/><button onClick={()=>notify("संदेश भेजा गया")}>➤</button></div></aside>}
       <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><a href="#village"><span>◎</span>गाँव</a><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>notify("प्रोफ़ाइल खोली गई")}><span>●</span>प्रोफ़ाइल</button></nav>
+      {marketOpen && <MarketHub category={marketCategory} setCategory={setMarketCategory} cart={cartCount} add={()=>{setCartCount(cartCount+1);notify("उत्पाद कार्ट में जोड़ा गया")}} close={()=>setMarketOpen(false)}/>} 
       {jobsOpen && <JobsHub filter={jobFilter} setFilter={setJobFilter} close={()=>setJobsOpen(false)} notify={notify}/>} 
       {toast && <div className="toast">✓ {toast}</div>}
     </main>
   );
+}
+
+function MarketHub({category,setCategory,cart,add,close}:{category:string;setCategory:(v:string)=>void;cart:number;add:()=>void;close:()=>void}){
+  const products=[["🌾","देवपुर जैविक गेहूँ","₹48 / किग्रा","किसान उत्पादक समूह","4.8","अन्न"],["🍯","शुद्ध सरसों शहद","₹320 / 500g","सखी महिला समूह","4.9","प्रसंस्कृत"],["🏺","हस्तनिर्मित मिट्टी कुल्हड़","₹240 / 12","देवपुर कुम्हार संघ","4.7","हस्तशिल्प"],["🥭","आम का घरेलू अचार","₹180 / 500g","उन्नति SHG","4.9","प्रसंस्कृत"],["🧺","बाँस की टोकरी","₹450","गंगा हस्तकला समूह","4.6","हस्तशिल्प"],["🥛","देशी गाय का घी","₹780 / लीटर","देवपुर डेयरी","4.8","डेयरी"]];
+  return <div className="marketOverlay" role="dialog" aria-modal="true"><div className="marketHub"><button className="authClose" onClick={close}>×</button><header><div className="marketLogo">◈</div><div><b>मेरा गाँव बाज़ार</b><small>Made in My Village · सीधे उत्पादक से</small></div><div className="marketSearch">⌕ <input placeholder="स्थानीय उत्पाद खोजें…"/></div><button className="cartButton">🛒 कार्ट <span>{cart}</span></button></header><section className="marketHero"><div><span>MADE IN MY VILLAGE</span><h2>स्थानीय खरीदें, गाँव को समृद्ध बनाएँ</h2><p>हर खरीद सीधे गाँव के किसान, कारीगर और महिला समूह की आय बढ़ाती है।</p><button>अपना उत्पाद बेचें →</button></div><div className="marketImpact"><strong>486</strong><span>स्थानीय विक्रेता</span><strong>₹18.6L</strong><span>इस माह की बिक्री</span></div></section><nav>{["सभी उत्पाद","अन्न","डेयरी","प्रसंस्कृत","हस्तशिल्प","जैविक","स्थानीय सेवाएँ"].map(c=><button className={category===c?"active":""} onClick={()=>setCategory(c)} key={c}>{c}</button>)}</nav><main><div className="marketTitle"><div><span className="kicker">देवपुर और आसपास</span><h2>लोकप्रिय स्थानीय उत्पाद</h2></div><select><option>लोकप्रियता के अनुसार</option></select></div><div className="productGrid">{products.filter(p=>category==="सभी उत्पाद"||p[5]===category).map(p=><article key={p[1]}><div className="productImage"><span>{p[0]}</span><em>ग्राम प्रमाणित</em><button>♡</button></div><div className="productInfo"><small>✓ {p[3]}</small><h3>{p[1]}</h3><p><b>★ {p[4]}</b> · 120+ समीक्षाएँ</p><div><strong>{p[2]}</strong><button onClick={add}>＋ कार्ट</button></div><footer><span>📍 देवपुर</span><span>आज डिलीवरी</span></footer></div></article>)}</div><section className="bulkBanner"><span>▦</span><div><b>थोक खरीद या संस्थागत ऑर्डर?</b><p>विद्यालय, होटल, FPO और सरकारी संस्थाओं के लिए विशेष दरें।</p></div><button>थोक अनुरोध भेजें →</button></section></main></div></div>
 }
 
 function JobsHub({filter,setFilter,close,notify}:{filter:string;setFilter:(value:string)=>void;close:()=>void;notify:(message:string)=>void}){
