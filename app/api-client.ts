@@ -32,5 +32,9 @@ export const villageApi = {
   update: (resource: string, id: number, body: Partial<VillageRecord>) =>
     request<VillageRecord>(`/api/v1/${resource}/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   remove: (resource: string, id: number) => request<void>(`/api/v1/${resource}/${id}`, { method: "DELETE" }),
+  askGramMitra: (message: string, history: {role: "user" | "assistant"; content: string}[] = [], language = "hi") =>
+    request<{answer: string; model: string}>("/api/v1/gram-mitra/chat", {
+      method: "POST",
+      body: JSON.stringify({ message, history, language }),
+    }),
 };
-

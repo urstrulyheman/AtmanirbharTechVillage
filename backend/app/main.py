@@ -1,11 +1,12 @@
 import json
 import os
+import httpx
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from .catalog import RESOURCES
 from .database import connect, decode, init_db
-from .schemas import Page, Record, RecordCreate, RecordUpdate
+from .schemas import GramMitraRequest, GramMitraResponse, Page, Record, RecordCreate, RecordUpdate
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -29,6 +30,44 @@ def health(): return {"status": "ok", "resources": len(RESOURCES)}
 
 @app.get("/api/v1/resources")
 def resources(): return {"items": RESOURCES, "count": len(RESOURCES)}
+
+@app.post("/api/v1/gram-mitra/chat", response_model=GramMitraResponse)
+async def gram_mitra_chat(body: GramMitraRequest):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise HTTPException(503, "Gram Mitra AI is not configured")
+    model = os.getenv("OPENAI_MODEL", "gpt-5-mini")
+    language = {"hi": "Hindi", "en": "English", "bho": "Bhojpuri"}[body.language]
+    conversation = "\n".join(f"{item.role}: {item.content}" for item in body.history[-12:])
+    prompt = f"{conversation}\nuser: {body.message}" if conversation else body.message
+    instructions = (
+        f"You are Gram Mitra, a careful digital assistant for Indian village residents. Reply in {language} "
+        "using simple, respectful language. Help with government schemes, farming, jobs, education, health, "
+        "complaints and Panchayat services. Give practical next steps. Never invent eligibility, prices, dates "
+        "or official status. State when current official verification is needed. For emergencies advise calling "
+        "the appropriate local emergency service. Do not diagnose illness or request unnecessary personal data."
+    )
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                "https://api.openai.com/v1/responses",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={"model": model, "instructions": instructions, "input": prompt, "max_output_tokens": 500},
+            )
+        if response.status_code >= 400:
+            raise HTTPException(502, "AI service is temporarily unavailable")
+        result = response.json()
+        answer = result.get("output_text")
+        if not answer:
+            answer = "".join(
+                part.get("text", "") for item in result.get("output", [])
+                for part in item.get("content", []) if part.get("type") == "output_text"
+            )
+        if not answer:
+            raise HTTPException(502, "AI service returned an empty response")
+        return {"answer": answer, "model": model}
+    except httpx.RequestError as exc:
+        raise HTTPException(502, "Unable to reach AI service") from exc
 
 @app.post("/api/v1/{resource}", response_model=Record, status_code=201)
 def create(resource: str, body: RecordCreate):

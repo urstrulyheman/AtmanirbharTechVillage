@@ -17,3 +17,9 @@ def test_complete_crud():
         assert client.delete(f"/api/v1/complaints/{record_id}").status_code==204
         assert client.get(f"/api/v1/complaints/{record_id}").status_code==404
 
+def test_gram_mitra_requires_server_key(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with TestClient(app) as client:
+        response=client.post("/api/v1/gram-mitra/chat",json={"message":"नमस्ते"})
+        assert response.status_code==503
+        assert "not configured" in response.json()["detail"]

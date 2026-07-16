@@ -23,6 +23,11 @@ Copy `.env.example` to `.env.local` for frontend development. In production, set
 `NEXT_PUBLIC_API_URL` to the deployed HTTPS FastAPI URL and set the backend's comma-separated
 `CORS_ORIGINS` to the frontend domains that may call it.
 
+Gram Mitra uses the OpenAI Responses API through FastAPI. Set `OPENAI_API_KEY` only on the
+backend host and optionally select `OPENAI_MODEL`; never put the secret in a browser-facing
+`NEXT_PUBLIC_*` variable. The assistant limits conversation history, validates input and gives
+users explicit verification guidance for official, medical and emergency information.
+
 ## Prerequisites
 
 - Node.js `>=22.13.0`
