@@ -19,6 +19,10 @@ Open `http://127.0.0.1:8000/docs` for the interactive API documentation. Every r
 `POST/GET /api/v1/{resource}` and `GET/PATCH/DELETE /api/v1/{resource}/{id}`. SQLite is used
 locally and can be replaced behind `backend/app/database.py` without changing the API.
 
+Copy `.env.example` to `.env.local` for frontend development. In production, set
+`NEXT_PUBLIC_API_URL` to the deployed HTTPS FastAPI URL and set the backend's comma-separated
+`CORS_ORIGINS` to the frontend domains that may call it.
+
 ## Prerequisites
 
 - Node.js `>=22.13.0`

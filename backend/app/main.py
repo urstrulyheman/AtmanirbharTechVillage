@@ -1,4 +1,5 @@
 import json
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,7 +13,11 @@ async def lifespan(_: FastAPI):
     yield
 
 app = FastAPI(title="Atmanirbhar Village API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+allowed_origins = [origin.strip() for origin in os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,http://127.0.0.1:3000,https://atmanirbhar-gram-portal.urstrulyheman.chatgpt.site",
+).split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 def valid(resource: str) -> str:
     if resource not in RESOURCES:
@@ -70,4 +75,3 @@ def delete(resource: str, record_id: int):
     with connect() as db: cur=db.execute("DELETE FROM records WHERE resource=? AND id=?",(resource,record_id))
     if not cur.rowcount: raise HTTPException(404,"Record not found")
     return Response(status_code=204)
-
