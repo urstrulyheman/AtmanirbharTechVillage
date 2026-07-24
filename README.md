@@ -16,8 +16,12 @@ python -m venv .venv
 ```
 
 Open `http://127.0.0.1:8000/docs` for the interactive API documentation. Every resource uses
-`POST/GET /api/v1/{resource}` and `GET/PATCH/DELETE /api/v1/{resource}/{id}`. SQLite is used
-locally and can be replaced behind `backend/app/database.py` without changing the API.
+`POST/GET /api/v1/{resource}` and `GET/PATCH/DELETE /api/v1/{resource}/{id}`. SQLite is the
+local default and PostgreSQL is selected automatically when `DATABASE_URL` is a PostgreSQL URL.
+
+For a production-like local stack, set `OPENAI_API_KEY` in your shell and run `docker compose up
+--build`. The API is available on port 8000 with PostgreSQL persistence. `render.yaml` provides a
+Render Blueprint for the same API, managed PostgreSQL database and readiness check.
 
 Copy `.env.example` to `.env.local` for frontend development. In production, set
 `NEXT_PUBLIC_API_URL` to the deployed HTTPS FastAPI URL and set the backend's comma-separated
@@ -42,14 +46,12 @@ npm run build
 
 This starter does not use `wrangler.jsonc`.
 
-## Included Shape
+## Project shape
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+- `app/`: vinext frontend
+- `backend/app/`: FastAPI, Gram Mitra and CRUD service
+- `docker-compose.yml`: API and PostgreSQL local stack
+- `render.yaml`: production deployment blueprint
 
 ## Workspace Auth Headers
 
@@ -113,10 +115,9 @@ actions tied to the current ChatGPT user. Leave public content anonymous.
 
 - `npm run dev`: start local development
 - `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+- `npm test`: build the frontend
+- `python -m pytest -q -p no:cacheprovider`: verify backend CRUD and AI configuration
 
 ## Learn More
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)

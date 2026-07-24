@@ -6,4 +6,5 @@ COPY app app
 EXPOSE 8000
 ENV CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ENV OPENAI_MODEL=gpt-5-mini
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

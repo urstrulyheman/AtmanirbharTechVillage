@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-os.environ["ATMANIRBHAR_DB"] = str(Path(__file__).parent / "test.db")
+os.environ["DATABASE_URL"] = f"sqlite:///{(Path(__file__).parent / 'test.db').as_posix()}"
 from fastapi.testclient import TestClient
 from app.main import app
 

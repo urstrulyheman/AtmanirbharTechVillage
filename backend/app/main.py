@@ -1,11 +1,10 @@
-import json
 import os
 import httpx
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from .catalog import RESOURCES
-from .database import connect, decode, init_db
+from .database import create_record, delete_record, get_record, init_db, list_records as query_records, ping_db, update_record
 from .schemas import GramMitraRequest, GramMitraResponse, Page, Record, RecordCreate, RecordUpdate
 
 @asynccontextmanager
@@ -27,6 +26,14 @@ def valid(resource: str) -> str:
 
 @app.get("/health")
 def health(): return {"status": "ok", "resources": len(RESOURCES)}
+
+@app.get("/ready")
+def readiness():
+    try:
+        ping_db()
+        return {"status": "ready", "database": "connected"}
+    except Exception as exc:
+        raise HTTPException(503, "Database unavailable") from exc
 
 @app.get("/api/v1/resources")
 def resources(): return {"items": RESOURCES, "count": len(RESOURCES)}
@@ -72,45 +79,31 @@ async def gram_mitra_chat(body: GramMitraRequest):
 @app.post("/api/v1/{resource}", response_model=Record, status_code=201)
 def create(resource: str, body: RecordCreate):
     valid(resource)
-    with connect() as db:
-        cur = db.execute("INSERT INTO records(resource,name,status,village,ward,data) VALUES(?,?,?,?,?,?)", (resource, body.name, body.status, body.village, body.ward, json.dumps(body.data, ensure_ascii=False)))
-        row = db.execute("SELECT * FROM records WHERE id=?", (cur.lastrowid,)).fetchone()
-    return decode(row)
+    return create_record(resource, body.model_dump())
 
 @app.get("/api/v1/{resource}", response_model=Page)
 def list_records(resource: str, status: str | None = None, village: str | None = None, ward: str | None = None, q: str | None = None, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
-    valid(resource); where=["resource=?"]; args:list[object]=[resource]
-    for column, value in (("status",status),("village",village),("ward",ward)):
-        if value is not None: where.append(f"{column}=?"); args.append(value)
-    if q: where.append("name LIKE ?"); args.append(f"%{q}%")
-    clause=" AND ".join(where)
-    with connect() as db:
-        total=db.execute(f"SELECT COUNT(*) FROM records WHERE {clause}", args).fetchone()[0]
-        rows=db.execute(f"SELECT * FROM records WHERE {clause} ORDER BY updated_at DESC,id DESC LIMIT ? OFFSET ?", [*args,limit,offset]).fetchall()
-    return {"items":[decode(row) for row in rows],"total":total,"limit":limit,"offset":offset}
+    valid(resource)
+    rows, total = query_records(resource, {"status": status, "village": village, "ward": ward}, q, limit, offset)
+    return {"items": rows, "total": total, "limit": limit, "offset": offset}
 
 @app.get("/api/v1/{resource}/{record_id}", response_model=Record)
 def get(resource: str, record_id: int):
     valid(resource)
-    with connect() as db: row=db.execute("SELECT * FROM records WHERE resource=? AND id=?",(resource,record_id)).fetchone()
+    row = get_record(resource, record_id)
     if not row: raise HTTPException(404,"Record not found")
-    return decode(row)
+    return row
 
 @app.patch("/api/v1/{resource}/{record_id}", response_model=Record)
 def update(resource: str, record_id: int, body: RecordUpdate):
     valid(resource); changes=body.model_dump(exclude_unset=True)
     if not changes: return get(resource,record_id)
-    if "data" in changes: changes["data"]=json.dumps(changes["data"],ensure_ascii=False)
-    fields=", ".join(f"{key}=?" for key in changes)
-    with connect() as db:
-        cur=db.execute(f"UPDATE records SET {fields},updated_at=CURRENT_TIMESTAMP WHERE resource=? AND id=?",[*changes.values(),resource,record_id])
-        if not cur.rowcount: raise HTTPException(404,"Record not found")
-        row=db.execute("SELECT * FROM records WHERE id=?",(record_id,)).fetchone()
-    return decode(row)
+    row = update_record(resource, record_id, changes)
+    if not row: raise HTTPException(404,"Record not found")
+    return row
 
 @app.delete("/api/v1/{resource}/{record_id}", status_code=204)
 def delete(resource: str, record_id: int):
     valid(resource)
-    with connect() as db: cur=db.execute("DELETE FROM records WHERE resource=? AND id=?",(resource,record_id))
-    if not cur.rowcount: raise HTTPException(404,"Record not found")
+    if not delete_record(resource, record_id): raise HTTPException(404,"Record not found")
     return Response(status_code=204)
