@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ScreenLab from "./screen-lab";
+import CrudConsole from "./crud-console";
 import { villageApi } from "./api-client";
 
 const metrics = [
@@ -128,6 +129,7 @@ export default function Home() {
   const [villageProfileOpen, setVillageProfileOpen] = useState(false);
   const [flowAtlasOpen, setFlowAtlasOpen] = useState(false);
   const [screenLabOpen, setScreenLabOpen] = useState(false);
+  const [crudOpen, setCrudOpen] = useState(false);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -150,7 +152,11 @@ export default function Home() {
       const result = await villageApi.askGramMitra(message, history, "hi");
       setAiMessages(current => [...current, { role: "assistant", content: result.answer }]);
     } catch (reason) {
-      setAiMessages(current => [...current, { role: "assistant", content: reason instanceof Error ? `क्षमा करें—${reason.message}` : "AI सेवा अभी उपलब्ध नहीं है।" }]);
+      const detail = reason instanceof Error ? reason.message : "";
+      const friendly = detail.includes("not configured")
+        ? "Gram Mitra अभी configure नहीं है। कृपया पंचायत डिजिटल प्रशासक से संपर्क करें।"
+        : "Gram Mitra अभी उत्तर नहीं दे पा रहा है। कृपया कुछ देर बाद दोबारा प्रयास करें या 1800-123-GRAM पर सहायता लें।";
+      setAiMessages(current => [...current, { role: "assistant", content: friendly }]);
     } finally {
       setAiBusy(false);
     }
@@ -162,7 +168,7 @@ export default function Home() {
 
   function launchModule(id:string){
     setLauncherOpen(false);
-    const actions:Record<string,()=>void>={services:()=>setServiceHubOpen(true),schemes:()=>setSchemesOpen(true),profile:()=>setProfileOpen(true),payments:()=>setPaymentsOpen(true),security:()=>setSecurityOpen(true),agriculture:()=>setAgricultureOpen(true),livestock:()=>setLivestockOpen(true),jobs:()=>setJobsOpen(true),market:()=>setMarketOpen(true),enterprise:()=>setEnterpriseOpen(true),shg:()=>setShgOpen(true),health:()=>setHealthOpen(true),healthworker:()=>setHealthWorkerOpen(true),education:()=>setEducationOpen(true),school:()=>setSchoolOpen(true),water:()=>setWaterOpen(true),energy:()=>setEnergyOpen(true),clean:()=>setCleanOpen(true),welfare:()=>setWelfareOpen(true),land:()=>setLandOpen(true),food:()=>setFoodOpen(true),panchayat:()=>setPanchayatOpen(true),district:()=>setDistrictOpen(true),projects:()=>setProjectsOpen(true),sabha:()=>setSabhaOpen(true),grievance:()=>setGrievanceOpen(true),emergency:()=>setEmergencyOpen(true),gis:()=>setGisOpen(true),reports:()=>setReportsOpen(true),ai:()=>setAiCentreOpen(true),digital:()=>setDigitalOpen(true),notifications:()=>setNotificationsOpen(true),help:()=>setHelpOpen(true)};
+    const actions:Record<string,()=>void>={services:()=>setServiceHubOpen(true),schemes:()=>setSchemesOpen(true),profile:()=>setProfileOpen(true),payments:()=>setPaymentsOpen(true),security:()=>setSecurityOpen(true),agriculture:()=>setAgricultureOpen(true),livestock:()=>setLivestockOpen(true),jobs:()=>setJobsOpen(true),market:()=>setMarketOpen(true),enterprise:()=>setEnterpriseOpen(true),shg:()=>setShgOpen(true),health:()=>setHealthOpen(true),healthworker:()=>setHealthWorkerOpen(true),education:()=>setEducationOpen(true),school:()=>setSchoolOpen(true),water:()=>setWaterOpen(true),energy:()=>setEnergyOpen(true),clean:()=>setCleanOpen(true),welfare:()=>setWelfareOpen(true),land:()=>setLandOpen(true),food:()=>setFoodOpen(true),panchayat:()=>setPanchayatOpen(true),district:()=>setDistrictOpen(true),projects:()=>setProjectsOpen(true),sabha:()=>setSabhaOpen(true),grievance:()=>setGrievanceOpen(true),emergency:()=>setEmergencyOpen(true),gis:()=>setGisOpen(true),reports:()=>setReportsOpen(true),ai:()=>setAiOpen(true),digital:()=>setDigitalOpen(true),notifications:()=>setNotificationsOpen(true),help:()=>setHelpOpen(true)};
     actions[id]?.();
   }
 
@@ -179,7 +185,7 @@ export default function Home() {
 
   const filteredServices = serviceCatalogue.filter((service) => service.title.includes(serviceSearch) || service.category.includes(serviceSearch));
 
-  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen,flowAtlasOpen,screenLabOpen].some(Boolean);
+  const modalOpen = [authOpen,serviceHubOpen,panchayatOpen,grievanceOpen,agricultureOpen,jobsOpen,marketOpen,healthOpen,educationOpen,waterOpen,energyOpen,cleanOpen,emergencyOpen,districtOpen,profileOpen,sabhaOpen,shgOpen,enterpriseOpen,digitalOpen,notificationsOpen,paymentsOpen,schemesOpen,reportsOpen,securityOpen,welfareOpen,gisOpen,schoolOpen,healthWorkerOpen,projectsOpen,landOpen,livestockOpen,launcherOpen,helpOpen,foodOpen,villageProfileOpen,aiCentreOpen,flowAtlasOpen,screenLabOpen,crudOpen].some(Boolean);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -221,6 +227,7 @@ export default function Home() {
           <button className="appLauncherBtn" aria-label="सभी ग्राम ऐप" onClick={()=>setLauncherOpen(true)}><span>▦</span> सभी ऐप</button>
           <button className="iconBtn" aria-label="सभी ऐप फीचर और फ्लो एटलस" onClick={()=>setFlowAtlasOpen(true)}>⌘</button>
           <button className="iconBtn" aria-label="45 स्क्रीन कवरेज प्रयोगशाला" onClick={()=>setScreenLabOpen(true)}>45</button>
+          <a className="iconBtn primaryHeaderAction" aria-label="सभी modules का Next.js डेटा प्रबंधन" href="/modules/citizens">DB</a>
           <button className="iconBtn" aria-label="सहायता और CSC केंद्र" onClick={()=>setHelpOpen(true)}>?</button>
           <button className="iconBtn" aria-label="पशुधन डेयरी और पशु चिकित्सा" onClick={()=>setLivestockOpen(true)}>♉</button>
           <button className="iconBtn" aria-label="भूमि और संपत्ति अभिलेख" onClick={()=>setLandOpen(true)}>▧</button>
@@ -232,9 +239,9 @@ export default function Home() {
           <button className="iconBtn" aria-label="रिपोर्ट और ग्राम विश्लेषण" onClick={()=>setReportsOpen(true)}>▥</button>
           <button className="iconBtn" aria-label="सरकारी योजनाएँ और लाभ" onClick={()=>setSchemesOpen(true)}>◎</button>
           <button className="iconBtn" aria-label="भुगतान और प्रमाणपत्र" onClick={()=>setPaymentsOpen(true)}>₹</button>
-          <button className="iconBtn noticeIcon" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
+          <button className="iconBtn noticeIcon primaryHeaderAction" aria-label="सूचनाएँ" onClick={()=>setNotificationsOpen(true)}>♢<i>7</i></button>
           <button className="iconBtn" aria-label="ऑफलाइन और डिजिटल पहुँच" onClick={()=>setDigitalOpen(true)}>⌁</button>
-          <button className="iconBtn" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
+          <button className="iconBtn primaryHeaderAction" aria-label="खोज" onClick={() => setSearchOpen(!searchOpen)}>⌕</button>
           <select aria-label="भाषा चुनें" value={language} onChange={(e) => {setLanguage(e.target.value); notify(`${e.target.value} भाषा चुनी गई`);}}><option>हिंदी</option><option>English</option><option>বাংলা</option><option>मराठी</option><option>ਪੰਜਾਬੀ</option></select>
           <button className="login" onClick={() => openAuth()}>लॉगिन / पंजीकरण</button>
         </div>
@@ -334,9 +341,9 @@ export default function Home() {
       </div></div>}
 
       <div className="accessibility"><button aria-label="बड़ा अक्षर" className={largeText?"selected":""} onClick={()=>setLargeText(!largeText)}>A+</button><button aria-label="हाई कॉन्ट्रास्ट" className={highContrast?"selected":""} onClick={()=>setHighContrast(!highContrast)}>◐</button><button aria-label="आवाज़ मार्गदर्शन" onClick={()=>notify("आवाज़ मार्गदर्शन चालू है")}>🔊</button></div>
-      <button className="aiFab" onClick={()=>setAiCentreOpen(true)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
+      <button className="aiFab" onClick={()=>setAiOpen(true)}><span>✦</span><div><b>Gram Mitra</b><small>AI ग्राम साथी</small></div></button>
       {aiOpen && <aside className="aiChat" aria-label="Gram Mitra AI संवाद"><div className="chatHead"><span>✦</span><div><b>Gram Mitra AI</b><small>● OpenAI द्वारा संचालित · आपकी भाषा में सहायता</small></div><button aria-label="AI संवाद बंद करें" onClick={()=>setAiOpen(false)}>×</button></div><div className="chatBody" aria-live="polite"><p className="bot">नमस्ते! मैं योजना, खेती, नौकरी, स्वास्थ्य और शिकायत से जुड़ी जानकारी में मदद कर सकता हूँ। महत्वपूर्ण जानकारी आधिकारिक स्रोत से सत्यापित करें।</p>{aiMessages.map((message,index)=><p className={message.role==="assistant"?"bot":"userMessage"} key={`${message.role}-${index}`}>{message.content}</p>)}{aiBusy&&<p className="bot">उत्तर तैयार हो रहा है…</p>}{aiMessages.length===0&&<><b>आप क्या जानना चाहते हैं?</b><div className="suggestions"><button onClick={()=>askGramMitra("मेरे परिवार के लिए कौन सी सरकारी योजनाएँ हो सकती हैं?")}>मेरे लिए कौन सी योजना है?</button><button onClick={()=>askGramMitra("आज का मंडी भाव कैसे पता करें?")}>आज का मंडी भाव</button><button onClick={()=>askGramMitra("शिकायत की स्थिति कैसे देखें?")}>शिकायत की स्थिति</button></div></>}</div><div className="chatInput"><button aria-label="आवाज़ से बोलें" onClick={()=>notify("आवाज़ इनपुट अगला चरण है")}>🎙</button><input value={aiInput} onChange={event=>setAiInput(event.target.value)} onKeyDown={event=>{if(event.key==="Enter")askGramMitra()}} placeholder="अपना सवाल लिखें…" aria-label="Gram Mitra से सवाल"/><button disabled={aiBusy||!aiInput.trim()} aria-label="संदेश भेजें" onClick={()=>askGramMitra()}>➤</button></div></aside>}
-      <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><button aria-label="45 स्क्रीन कवरेज प्रयोगशाला" onClick={()=>setScreenLabOpen(true)}><span>45</span>स्क्रीन</button><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>setProfileOpen(true)}><span>●</span>प्रोफ़ाइल</button></nav>
+      <nav className="mobileNav"><a className="active" href="#home"><span>⌂</span>होम</a><a href="#services"><span>▦</span>सेवाएँ</a><button aria-label="45 स्क्रीन कवरेज प्रयोगशाला" onClick={()=>setScreenLabOpen(true)}><span>45</span>स्क्रीन</button><a aria-label="Next.js डेटा प्रबंधन" href="/modules/citizens"><span>DB</span>डेटा</a><a href="#governance"><span>!</span>शिकायत</a><button onClick={()=>setProfileOpen(true)}><span>●</span>प्रोफ़ाइल</button></nav>
       {marketOpen && <MarketHub category={marketCategory} setCategory={setMarketCategory} cart={cartCount} add={()=>{setCartCount(cartCount+1);notify("उत्पाद कार्ट में जोड़ा गया")}} close={()=>setMarketOpen(false)}/>} 
       {healthOpen && <HealthHub tab={healthTab} setTab={setHealthTab} close={()=>setHealthOpen(false)} notify={notify}/>} 
       {educationOpen && <EducationHub group={learnerGroup} setGroup={setLearnerGroup} close={()=>setEducationOpen(false)} notify={notify}/>} 
@@ -354,6 +361,7 @@ export default function Home() {
       {villageProfileOpen && <VillageProfile close={()=>setVillageProfileOpen(false)} notify={notify}/>} 
       {flowAtlasOpen && <FlowAtlas close={()=>setFlowAtlasOpen(false)}/>} 
       {screenLabOpen && <ScreenLab close={()=>setScreenLabOpen(false)}/>} 
+      {crudOpen && <CrudConsole close={()=>setCrudOpen(false)}/>}
       {aiCentreOpen && <AiCentre close={()=>setAiCentreOpen(false)} notify={notify}/>} 
       {paymentsOpen && <PaymentsHub close={()=>setPaymentsOpen(false)} notify={notify}/>} 
       {schemesOpen && <SchemesHub close={()=>setSchemesOpen(false)} notify={notify}/>} 
